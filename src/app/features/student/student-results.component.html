@@ -6,7 +6,9 @@
     <article class="panel">
       <h2 dir="auto">{{ result.title }}</h2>
       <p>{{ i.t(modeLabels[result.mode]) }} · {{ i.date(result.submitted_at) }} · {{ i.t('reason_' + result.reason) }}</p>
-      <p><strong>{{ result.score }} / {{ result.max_score }}</strong> · {{ i.t(result.passed ? 'passed' : 'failedAssessment') }} · {{ i.t('correctCount', {n: result.correct_count, total: result.question_count}) }}</p>
+      @if (result.result; as grade) {
+        <p><strong>{{ grade.score }} / {{ grade.max_score }}</strong> · {{ i.t(grade.passed ? 'passed' : 'failedAssessment') }} · {{ i.t('correctCount', {n: grade.correct_count, total: grade.question_count}) }}</p>
+      }
       @if (result.corrections_available) {
         <button type="button" [disabled]="busy()" (click)="show(result)">{{ i.t('viewCorrections') }}</button>
         @if (selected() === result.attempt_id) {

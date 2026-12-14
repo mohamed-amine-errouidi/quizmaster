@@ -128,14 +128,56 @@ $$;
 
 select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000013', true);
 do $$
-declare s jsonb;
+declare s jsonb; receipt jsonb;
 begin
   s := public.qm_exam_state(current_setting('qa.exam')::uuid);
   assert s->>'attempt_id' = current_setting('qa.attempt');
   s := public.qm_attempt_action(current_setting('qa.attempt')::uuid, 'submit');
-  assert (s->'result'->>'score')::integer = -4, 'Chrono global applies the configured negative penalty';
-  assert (s->'result'->>'max_score')::integer = 20;
-  assert (s->'result'->>'passed')::boolean is false;
+  assert s->'result' = 'null'::jsonb and s->>'reason' = 'manual';
+  s := public.qm_exam_state(current_setting('qa.exam')::uuid);
+  assert s->'result' = 'null'::jsonb;
+  receipt := public.qm_student_results()->0;
+  assert receipt->>'attempt_id' = current_setting('qa.attempt');
+  assert receipt->'result' = 'null'::jsonb and receipt->>'corrections_available' = 'false';
+  assert not (receipt ?| array['score', 'correct_count', 'passed']);
+  assert public.qm_corrections(current_setting('qa.attempt')::uuid) is null;
+end;
+$$;
+
+reset role;
+update public.exams set starts_at = now() - interval '10 minutes', ends_at = now() - interval '1 minute'
+where id = current_setting('qa.exam')::uuid;
+set local role authenticated;
+do $$
+begin
+  assert (public.qm_student_results()->0->'result') = 'null'::jsonb, 'Closing alone does not release the grade';
+end;
+$$;
+
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000011', true);
+do $$
+declare grade jsonb;
+begin
+  grade := public.qm_professor_report()->0->'result';
+  assert (grade->>'score')::integer = -4, 'Chrono global applies the configured negative penalty';
+  assert (grade->>'max_score')::integer = 20;
+  assert (grade->>'passed')::boolean is false;
+  perform public.qm_release_corrections(current_setting('qa.exam')::uuid, true);
+end;
+$$;
+
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000013', true);
+do $$
+begin
+  assert public.qm_student_results()->0->'result'->>'score' = '-4';
+  assert public.qm_corrections(current_setting('qa.attempt')::uuid) is not null;
+end;
+$$;
+
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000014', true);
+do $$
+begin
+  assert public.qm_student_results() = '[]'::jsonb;
   assert public.qm_corrections(current_setting('qa.attempt')::uuid) is null;
 end;
 $$;

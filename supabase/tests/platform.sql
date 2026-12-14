@@ -175,8 +175,7 @@ begin
   state := public.qm_attempt_action(target, 'violation', event_id => gen_random_uuid(), kind => 'blur');
   assert state ->> 'violations' = '3';
   assert state ->> 'reason' = 'violations';
-  assert state -> 'result' ->> 'score' = '4';
-  assert state -> 'result' ->> 'passed' = 'true';
+  assert state -> 'result' = 'null'::jsonb;
   submitted := public.qm_attempt_action(target, 'submit');
   assert state -> 'result' = submitted -> 'result';
   state := public.qm_attempt_action(target, 'answer', current_setting('test.question')::uuid, 2);
@@ -207,6 +206,8 @@ set started_at = clock_timestamp() - interval '4 seconds', deadline = clock_time
 where id = current_setting('test.timeout_attempt')::uuid;
 do $$
 begin
+  assert (select r.score = 4 and r.passed from public.results r
+    where r.attempt_id = current_setting('test.attempt')::uuid);
   assert quizmaster_private.finalize_due(pupil => '00000000-0000-4000-8000-000000000002') = 1;
   assert quizmaster_private.finalize_due(pupil => '00000000-0000-4000-8000-000000000002') = 0;
   assert (select reason from public.exam_attempts where id = current_setting('test.timeout_attempt')::uuid) = 'timeout';
@@ -240,9 +241,14 @@ end;
 $$;
 select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000002', true);
 do $$
+declare receipt jsonb;
 begin
   assert jsonb_array_length(public.qm_student_results()) = 2;
   assert public.qm_corrections(current_setting('test.attempt')::uuid) -> 0 ->> 'bonneReponse' = '0';
+  select value into strict receipt from jsonb_array_elements(public.qm_student_results())
+  where value ->> 'attempt_id' = current_setting('test.attempt');
+  assert receipt -> 'result' ->> 'score' = '4';
+  assert public.qm_attempt_action(current_setting('test.attempt')::uuid, 'sync') -> 'result' = receipt -> 'result';
 end;
 $$;
 

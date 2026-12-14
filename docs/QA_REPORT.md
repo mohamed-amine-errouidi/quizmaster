@@ -1,9 +1,46 @@
 # Rapport QA QuizMaster V3
 
-**Date** 14 décembre 2026  
-**Périmètre** branche `feature/auth-roles-anti-cheat`, état de travail local, comparé à `feature/quizmaster-v2` (`c7dee5b`).
+**Date** 14 décembre 2026
 
-**Verdict après contre-test** QA-01 et QA-02 sont corrigées et validées sur Chrome, Firefox et le backend Supabase local. Les constats QA-03 et QA-04 ainsi que les vérifications en préproduction restent dans le périmètre de l’audit de mise en service.
+**Branche** `feature/auth-roles-anti-cheat`
+
+**Verdict** **NOT READY**. Les parcours authentifiés et le Cron restent à vérifier sur l’environnement hébergé.
+
+## Vérifications pour la livraison
+
+| Contrôle | Résultat | Environnement |
+| --- | --- | --- |
+| `npm ci`, `npm run check`, `npm test`, `npm run build` | Réussis, 19 fichiers de tests et aucun échec | Local |
+| `platform.sql`, `qa_publication.sql`, `qa_survival_levels.sql` | Réussis après migration 006. RLS, refus des appels étudiants hors rôle, isolation des tentatives, planification, code, barème, échéances, idempotence et visibilité des notes | PostgreSQL 18.7 local, copie d’une base QA avec le schéma Auth GoTrue. Les identités des tests SQL sont des données de test |
+| Chromium, GoTrue, PostgREST et SMTP de capture | Parcours d’inscription, de confirmation, de récupération, de connexion et de déconnexion. Redirections par rôle. Import JSON, brouillon, publication, contrôle du code et parcours de tentative. Enregistrement, reprise et échéance conservée. Trois violations, note serveur, reçu étanche et historique étudiant. Participants, détail des violations et export CSV côté professeur | Backend local réel, e-mails capturés localement |
+| Interface Chromium | FR, EN et AR avec RTL. Historique à 320, 390, 768 et 1 280 px. Bascule des thèmes et persistance après rechargement. Aucune exception JavaScript sur les pages du parcours testé | Navigateur local |
+| Dépendances npm | Aucun avis pour `npm audit --omit=dev`. L’audit complet signale 14 entrées modérées et 1 élevée, toutes dans l’outillage de développement. Le correctif automatique sans changement majeur n’a pas modifié le verrou npm. La mise à niveau majeure de `tar` change les API attendues par les outils de build | Registre npm |
+| Production Vercel | HTTP 200 sur la racine et sur `/professor/dashboard`. La réponse HTTP valide uniquement le service du document HTML | Domaine officiel, V2 |
+| Preview Vercel | GitHub indique que le déploiement de `035e2fc` a réussi. La visite et les parcours authentifiés restent à vérifier | Build hébergé signalé par l’intégration Vercel |
+| Variables et secrets | `.env.local` absent, build local possible sans backend. Les chemins de configuration générés sont ignorés. Aucun fichier de clé privée ou de secrets détecté parmi les fichiers suivis lors du contrôle | Dépôt et build local |
+| Supabase Cloud | Auth et Data API répondent HTTP 401 sans clé sur le projet lié | Connectivité HTTP uniquement |
+| Configuration Supabase, variables Vercel, logs et Cron distants | À vérifier via les consoles du projet et une tentative QA qui expire après fermeture du navigateur | Environnements hébergés |
+
+## Correctifs de livraison
+
+- **QA-03**. La migration 006 retire la note, le nombre de bonnes réponses et le statut de réussite des réponses API étudiant jusqu’à la clôture et la publication des notes et des corrections. La remise reste visible. Le professeur propriétaire conserve l’accès aux notes et au CSV. Les tests SQL vérifient le reçu, la reprise d’une tentative remise, le rapport professeur, la publication et l’absence d’accès pour un autre étudiant. Les notes déjà calculées sont conservées.
+- **QA-04**. La navigation de l’examen annonce l’état de réponse, le marquage et la position courante. Les dictionnaires français, anglais et arabe contiennent les libellés.
+
+Le mode Survie donne un indice sur la performance lorsqu’une troisième erreur écourte la partie. Les questions d’une banque publique peuvent être reconnues. Le navigateur ne contrôle ni les autres appareils ni la transmission de chaque signal de focus. Pour un examen confidentiel, utiliser des questions inédites et un mode sans élimination liée aux réponses.
+
+## Contrôles à compléter sur la Preview
+
+1. Confirmer deux adresses QA identifiables sur la Preview, vérifier la récupération de mot de passe dans le navigateur initiateur, puis appliquer l’attribution administrative au seul compte professeur QA confirmé. Le [README](../README.md#comptes-étudiant-et-professeur) contient la requête ciblée.
+2. Exécuter les parcours professeur et étudiant, y compris l’import, la planification, le code, les violations, la remise, la publication autorisée des notes et l’export. Vérifier l’URL stable de la Preview et les routes après rafraîchissement.
+3. Vérifier le job `quizmaster-expire-attempts` et le résultat d’une tentative fermée selon [la procédure de déploiement](DEPLOYMENT.md#vérifier-la-base-distante).
+4. Vérifier les variables Vercel, la présence des redirections exactes et la migration 006 sur une cible QA isolée. La configuration hébergée communiquée indique cinq migrations appliquées. Le correctif SQL figure dans cette branche et reste à appliquer à l’environnement distant.
+5. Après validation de la Preview et autorisation explicite, fusionner la PR et vérifier V3 sur le domaine officiel.
+
+[Déploiement Vercel du commit initial V3](https://vercel.com/med-amiiine-s-projects/quizmaster/FBdS9xw6ASoSmwLUouNJD48GxeM1) · [Domaine officiel](https://idd-quizmaster.vercel.app)
+
+## Historique de l’audit local
+
+Les résultats ci-dessous documentent les campagnes antérieures. Ils restent des preuves locales et reflètent le comportement de la version testée à leur date.
 
 ## Contre-test des corrections du 14 décembre 2026
 
@@ -40,7 +77,7 @@ Le reste du rapport conserve les éléments de preuve de l’audit initial.
 | [`platform.sql`](../supabase/tests/platform.sql) | Réussi sur PostgreSQL avec le schéma Auth réel de GoTrue |
 | [`qa_publication.sql`](../supabase/tests/qa_publication.sql) | Réussi. Ajoute la révocation des RPC pour `anon`, l’isolement d’un second professeur, le brouillon, la dépublication en cours de tentative, le verrouillage après démarrage, le refus de publier les corrections avant clôture et la note négative en Chrono global |
 
-Les deux scénarios SQL s’exécutent avec `psql -X -v ON_ERROR_STOP=1 -f CHEMIN_DU_TEST` sur une base de test migrée. Ils annulent leurs écritures via `ROLLBACK`.
+Les suites SQL s’exécutent avec `psql -X -v ON_ERROR_STOP=1 -f CHEMIN_DU_TEST` sur une base de test migrée. Ils annulent leurs écritures via `ROLLBACK`.
 
 ## Scénarios fonctionnels
 
@@ -72,7 +109,7 @@ Les deux scénarios SQL s’exécutent avec `psql -X -v ON_ERROR_STOP=1 -f CHEMI
 | QA-03 | **Moyenne, risque de confidentialité** | **La note immédiate permet des inférences avant publication des corrections.** Le résultat dévoile la note et le nombre de bonnes réponses dès la remise, même quand la correction est protégée. Une note sur une réponse isolée peut révéler sa justesse. Constat établi par revue de la réponse serveur et par l’affichage réel de `4 / 20` alors que les corrections restent indisponibles. [État renvoyé à l’élève](../supabase/migrations/20261214000300_attempts_and_results.sql#L90). | Pour les examens confidentiels, dissocier le reçu de remise de la publication du score et du décompte de bonnes réponses. Choisir avec l’équipe pédagogique la date de publication des notes |
 | QA-04 | **Faible, accessibilité** | **Statut “répondu” absent du libellé accessible dans la navigation d’examen.** Le pictogramme est masqué aux lecteurs d’écran et le libellé ajoute uniquement l’état « marquée ». Constat par inspection du template, sans essai avec un lecteur d’écran physique. [Navigation](../src/app/features/student/exam.component.html#L46). | Ajouter les états « répondu » et « sans réponse » aux libellés FR, EN et AR. Vérifier l’arbre d’accessibilité et le parcours clavier avec NVDA ou Orca |
 
-## Validation restante avant mise en service
+## Points ouverts lors de l’audit initial
 
 - Décider de la politique de publication des notes pour QA-03.
 - Vérifier dans un projet Supabase de préproduction la délivrabilité, les URL de retour et la planification `quizmaster-expire-attempts`. Faire expirer une tentative après fermeture de tous les onglets, puis comparer l’heure de remise à l’échéance stockée.

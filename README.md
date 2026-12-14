@@ -2,6 +2,8 @@
 
 Plateforme éducative Angular 21 et TypeScript 5.9 avec Supabase Auth et PostgreSQL. L’espace professeur gère les quiz, les évaluations et les résultats. L’espace étudiant donne accès aux évaluations publiées, aux notes personnelles et à la banque d’entraînement gratuite pour les comptes connectés. L’interface est disponible en français, anglais et arabe avec prise en charge RTL.
 
+[Guide du professeur](docs/PROFESSOR_GUIDE.md) · [Déploiement](docs/DEPLOYMENT.md) · [Rapport QA](docs/QA_REPORT.md)
+
 ## Démarrage local
 
 Prérequis : Node.js 24 ou 22.18+, npm, et l’accès à un projet Supabase de développement.
@@ -81,8 +83,8 @@ La configuration Angular utilise une clé publique. Ne placez jamais de clé `se
 2. Créez une évaluation avec un quiz source, un mode, des dates, une durée, un barème et un seuil. Un code à douze caractères est généré si vous l’exigez. Communiquez ce code aux étudiants autorisés. Les quiz de la banque publique peuvent servir de modèles. Prévoyez des questions inédites pour une évaluation dont les réponses doivent rester confidentielles.
 3. Publiez l’évaluation. Une publication sans code apparaît dans les listes étudiantes. Une publication avec code apparaît pour les étudiants qui l’ont rejointe. Le serveur valide l’ouverture et fixe l’échéance à la plus proche de la fin programmée et de la durée autorisée.
 4. Chaque étudiant dispose d’une tentative par évaluation. Les réponses sont envoyées à chaque sélection. Les modes Examen et Chrono global permettent de revenir à une question. Classique, Entraînement, Challenge et Survie progressent dans l’ordre. Classique et Survie disposent de 15 secondes par question, Challenge de 10 secondes et Survie se termine après trois erreurs ou absences. Le Chrono historique combine un délai par question avec une échéance globale et retire un point à expiration. Les exercices dynamiques restent dans la banque d’entraînement. Les nouvelles évaluations Survie et les brouillons enregistrés à nouveau classent les questions par niveau effectif, de Facile à Difficile. Une question sans niveau déclaré hérite du niveau de son quiz. Les instantanés antérieurs conservent leur ordre. Pour remettre en ordre une évaluation publiée sans tentative, dépubliez-la, enregistrez son brouillon puis republiez-la.
-5. Les notes sont attribuées sur le serveur. Chrono global retire le barème d’une bonne réponse pour chaque erreur. Challenge conserve les bonus de rapidité et de série. Le seuil s’applique à la note obtenue rapportée au maximum calculé sur l’ensemble des questions. La page des résultats affiche la note, les bonnes réponses et le statut. Le professeur voit uniquement les participants de ses évaluations, leurs notes, les événements, la moyenne et le taux de réussite. Le CSV neutralise les textes qui pourraient être interprétés comme des formules.
-6. Après la fin programmée, le professeur peut publier les corrections. Un étudiant peut alors consulter uniquement les corrections de sa tentative soumise. Les dates, le mode, le barème et les questions sont verrouillés dès qu’une tentative existe. Dépublier bloque les nouvelles tentatives, tandis que les tentatives ouvertes peuvent être terminées.
+5. Les notes sont attribuées sur le serveur. Chrono global retire le barème d’une bonne réponse pour chaque erreur. Challenge conserve les bonus de rapidité et de série. Le seuil s’applique à la note obtenue rapportée au maximum calculé sur l’ensemble des questions. L’étudiant reçoit une confirmation de remise. Sa note, le nombre de bonnes réponses et le statut de réussite sont publiés avec les corrections après la clôture. Le professeur voit uniquement les participants de ses évaluations, leurs notes, les événements, la moyenne et le taux de réussite. Le CSV neutralise les textes qui pourraient être interprétés comme des formules.
+6. Après la fin programmée, le professeur peut publier les notes et les corrections. Un étudiant peut alors consulter uniquement les corrections de sa tentative soumise. Les dates, le mode, le barème et les questions sont verrouillés dès qu’une tentative existe. Dépublier bloque les nouvelles tentatives, tandis que les tentatives ouvertes peuvent être terminées.
 
 ### Anti-triche
 
@@ -103,13 +105,16 @@ Avant le passage en production, vérifiez le rechargement direct de `/reset-pass
 ## Vérification
 
 ```sh
+npm ci
 npm run check
 npm test
 npm run build
-psql "$QUIZMASTER_TEST_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f supabase/tests/platform.sql
+for suite in supabase/tests/*.sql; do
+  psql "$QUIZMASTER_TEST_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f "$suite" || exit 1
+done
 ```
 
-Utilisez une base de test après application des migrations. Le scénario SQL insère des comptes de test, vérifie les permissions, l’accès par code, les dates, la notation, l’expiration, les violations et la publication des corrections, puis annule les écritures.
+Utilisez une base de test après application des migrations. Les scénarios SQL insèrent des comptes de test, vérifient les permissions, l’accès par code, les dates, la notation, l’expiration, les violations et la publication des corrections, puis annulent les écritures.
 
 ## Entraînement et fonctions V2
 

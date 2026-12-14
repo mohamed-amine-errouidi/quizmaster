@@ -11,7 +11,7 @@
         <p>{{ i.t('reason_' + run.reason) }}</p>
         @if (run.result; as result) {
           <p><strong>{{ result.score }} / {{ result.max_score }}</strong> · {{ i.t(result.passed ? 'passed' : 'failedAssessment') }}</p>
-        }
+        } @else { <p class="muted">{{ i.t('correctionsPending') }}</p> }
         <a class="button primary" routerLink="/student/results">{{ i.t('myResults') }}</a>
       </article>
     }
@@ -49,7 +49,7 @@
     @if (navigable()) {
       <nav class="actions" [attr.aria-label]="i.t('questionNavigation')">
         @for (item of run.questions; track item.id; let n = $index) {
-          <button type="button" [attr.aria-current]="n === index() ? 'step' : null" [attr.aria-label]="i.t('questionNumber', {n: n + 1}) + (marked().includes(n) ? ' · ' + i.t('markedQuestion') : '')" (click)="select(n)">
+          <button type="button" [attr.aria-current]="n === index() ? 'step' : null" [attr.aria-label]="i.t('questionNumber', {n: n + 1}) + ' · ' + i.t(run.answers[item.id] != null ? 'answeredQuestion' : 'unanswered') + (marked().includes(n) ? ' · ' + i.t('markedQuestion') : '')" (click)="select(n)">
             {{ n + 1 }} @if (marked().includes(n)) { <span aria-hidden="true">⚑</span> } @else if (run.answers[item.id] != null) { <span aria-hidden="true">✓</span> }
           </button>
         }

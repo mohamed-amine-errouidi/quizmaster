@@ -64,7 +64,9 @@ export interface Attempt extends StudentExam {
   result: Grade | null;
 }
 
-export interface StudentResult extends Grade {
+export interface StudentResult {
+  attempt_id: string;
+  result: Grade | null;
   title: string;
   mode: AssessmentMode;
   submitted_at: string;
