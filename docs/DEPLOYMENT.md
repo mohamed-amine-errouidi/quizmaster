@@ -1,6 +1,6 @@
 # Déploiement de QuizMaster V3
 
-La production utilise [idd-quizmaster.vercel.app](https://idd-quizmaster.vercel.app). La Preview de la branche est accessible via **GitHub → Pull Request → contrôle Vercel → Details**, puis **Visit** dans Vercel.
+La production utilise [idd-quizmaster.vercel.app](https://idd-quizmaster.vercel.app). La Preview de la branche est protégée par l’authentification Vercel. Ouvrir le lien avec un compte autorisé sur le projet. [Preview Vercel](https://quizmaster-git-feature-auth-roles-8d1000-med-amiiine-s-projects.vercel.app) · [Pull Request V3](https://github.com/mohamed-amine-errouidi/quizmaster/pull/2)
 
 ## Préparer la Preview
 
@@ -17,6 +17,24 @@ Depuis l’éditeur SQL du projet ciblé avec un compte administrateur, vérifie
 
 ```sql
 select version from supabase_migrations.schema_migrations order by version;
+
+select c.relname, c.relrowsecurity
+from pg_class c join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public' and c.relname in (
+  'profiles', 'quizzes', 'questions', 'answers', 'exams',
+  'exam_attempts', 'student_answers', 'results', 'exam_violations'
+)
+order by c.relname;
+
+select tablename, policyname, roles, cmd
+from pg_policies where schemaname = 'public' and tablename = 'profiles';
+
+select p.proname, p.prosecdef,
+       has_function_privilege('anon', p.oid, 'execute') as anon_can_execute,
+       has_function_privilege('authenticated', p.oid, 'execute') as authenticated_can_execute
+from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+where n.nspname = 'public' and left(p.proname, 3) = 'qm_'
+order by p.proname;
 
 select jobid, jobname, schedule, active
 from cron.job where jobname = 'quizmaster-expire-attempts';

@@ -11,12 +11,13 @@
 | Contrôle | Résultat | Environnement |
 | --- | --- | --- |
 | `npm ci`, `npm run check`, `npm test`, `npm run build` | Réussis, 19 fichiers de tests et aucun échec | Local |
-| `platform.sql`, `qa_publication.sql`, `qa_survival_levels.sql` | Réussis après migration 006. RLS, refus des appels étudiants hors rôle, isolation des tentatives, planification, code, barème, échéances, idempotence et visibilité des notes | PostgreSQL 18.7 local, copie d’une base QA avec le schéma Auth GoTrue. Les identités des tests SQL sont des données de test |
-| Chromium, GoTrue, PostgREST et SMTP de capture | Parcours d’inscription, de confirmation, de récupération, de connexion et de déconnexion. Redirections par rôle. Import JSON, brouillon, publication, contrôle du code et parcours de tentative. Enregistrement, reprise et échéance conservée. Trois violations, note serveur, reçu étanche et historique étudiant. Participants, détail des violations et export CSV côté professeur | Backend local réel, e-mails capturés localement |
+| `platform.sql`, `qa_publication.sql`, `qa_survival_levels.sql` | Réussis après migration 006 sur une copie de la base QA et après installation des six migrations sur une nouvelle base locale. RLS, refus des appels étudiants hors rôle, isolation des tentatives, planification, code, barème, échéances, idempotence et visibilité des notes | PostgreSQL 18.7 local, copie d’une base QA avec le schéma Auth GoTrue. Les identités des tests SQL sont des données de test |
+| Chromium, GoTrue, PostgREST et SMTP de capture | Parcours d’inscription, de confirmation, de récupération, de connexion et de déconnexion. Redirections par rôle. Création, modification, duplication, suppression et import JSON de quiz. Brouillon, publication, rejet d’un code incorrect et accès avec le code valide. Enregistrement, reprise et échéance conservée. Trois violations, note serveur, reçu étanche et historique étudiant. Participants, détail des violations et export CSV côté professeur | Backend local réel, e-mails capturés localement |
+| Firefox et entraînement V2 | Changement natif d’onglet, une seule violation, sortie plein écran et reprise. Parcours Chromium sur dix questions en entraînement, correction immédiate, historique persistant et cloisonné par compte | Backend local réel |
 | Interface Chromium | FR, EN et AR avec RTL. Historique à 320, 390, 768 et 1 280 px. Bascule des thèmes et persistance après rechargement. Aucune exception JavaScript sur les pages du parcours testé | Navigateur local |
 | Dépendances npm | Aucun avis pour `npm audit --omit=dev`. L’audit complet signale 14 entrées modérées et 1 élevée, toutes dans l’outillage de développement. Le correctif automatique sans changement majeur n’a pas modifié le verrou npm. La mise à niveau majeure de `tar` change les API attendues par les outils de build | Registre npm |
 | Production Vercel | HTTP 200 sur la racine et sur `/professor/dashboard`. La réponse HTTP valide uniquement le service du document HTML | Domaine officiel, V2 |
-| Preview Vercel | GitHub indique que le déploiement de `035e2fc` a réussi. La visite et les parcours authentifiés restent à vérifier | Build hébergé signalé par l’intégration Vercel |
+| Preview Vercel | Vercel indique que le déploiement du correctif `0c53c71` a réussi. L’URL directe redirige vers le SSO Vercel en HTTP 302. La page Angular, sa configuration publique et les parcours authentifiés nécessitent un accès autorisé | Build hébergé signalé par l’intégration Vercel |
 | Variables et secrets | `.env.local` absent, build local possible sans backend. Les chemins de configuration générés sont ignorés. Aucun fichier de clé privée ou de secrets détecté parmi les fichiers suivis lors du contrôle | Dépôt et build local |
 | Supabase Cloud | Auth et Data API répondent HTTP 401 sans clé sur le projet lié | Connectivité HTTP uniquement |
 | Configuration Supabase, variables Vercel, logs et Cron distants | À vérifier via les consoles du projet et une tentative QA qui expire après fermeture du navigateur | Environnements hébergés |
@@ -36,7 +37,7 @@ Le mode Survie donne un indice sur la performance lorsqu’une troisième erreur
 4. Vérifier les variables Vercel, la présence des redirections exactes et la migration 006 sur une cible QA isolée. La configuration hébergée communiquée indique cinq migrations appliquées. Le correctif SQL figure dans cette branche et reste à appliquer à l’environnement distant.
 5. Après validation de la Preview et autorisation explicite, fusionner la PR et vérifier V3 sur le domaine officiel.
 
-[Déploiement Vercel du commit initial V3](https://vercel.com/med-amiiine-s-projects/quizmaster/FBdS9xw6ASoSmwLUouNJD48GxeM1) · [Domaine officiel](https://idd-quizmaster.vercel.app)
+[PR brouillon nº 2](https://github.com/mohamed-amine-errouidi/quizmaster/pull/2) · [Preview Vercel](https://quizmaster-git-feature-auth-roles-8d1000-med-amiiine-s-projects.vercel.app) · [Build Vercel du correctif](https://vercel.com/med-amiiine-s-projects/quizmaster/5JMLRnTDP8qrTCZeWuJrrzLZmi3u) · [Domaine officiel](https://idd-quizmaster.vercel.app)
 
 ## Historique de l’audit local
 
