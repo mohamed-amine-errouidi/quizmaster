@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject, input, OnDestroy, signal, untracked } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../core/services/auth.service';
 import { I18nService } from '../../core/services/i18n.service';
 import { QuizService } from '../../core/services/quiz.service';
 import { TimerService } from '../../core/services/timer.service';
@@ -12,6 +13,7 @@ import type { Difficulte, Question, Quiz, Reponse, Resultat } from '../../shared
 import { BarreProgressionComponent } from '../../shared/components/barre-progression/barre-progression.component';
 @Component({selector: 'app-passage-quiz', standalone: true, imports: [ReactiveFormsModule, RouterLink, BarreProgressionComponent], providers: [TimerService], templateUrl: './passage-quiz.component.html', styleUrl: './passage-quiz.component.scss'})
 export class PassageQuizComponent implements OnDestroy {
+  readonly auth = inject(AuthService);
   readonly id = input.required<string>();
   readonly i = inject(I18nService); readonly quizzes = inject(QuizService); readonly timer = inject(TimerService); private readonly router = inject(Router); private readonly route = inject(ActivatedRoute);
   private readonly sessionQuiz = signal<Quiz | null>(null);
@@ -27,8 +29,10 @@ export class PassageQuizComponent implements OnDestroy {
     {id:'challenge', icon:'⚡', title:'challengeMode', description:'modeChallengeDescription', duration:'modeChallengeDuration', rules:'modeChallengeRules', points:'modeChallengePoints'},
     {id:'chrono-global', icon:'◷', title:'chronoGlobalMode', description:'modeGlobalDescription', duration:'modeGlobalDuration', rules:'modeGlobalRules', points:'modeGlobalPoints'},
   ];
+  visibleModes() { return this.modes.filter(mode => mode.id !== 'examen' || this.auth.profile()?.role === 'professor'); }
   readonly globalMode = new FormControl(false, {nonNullable: true});
   selectMode(mode: GameMode): void {
+    if (mode === 'examen' && this.auth.profile()?.role !== 'professor') mode = 'classique';
     this.selectedMode.set(mode);
     const settings = modeLaunchSettings(mode);
     this.training.setValue(settings.training); this.exam.setValue(settings.exam); this.survival.setValue(settings.survival);
@@ -62,8 +66,9 @@ export class PassageQuizComponent implements OnDestroy {
     this.nickname.markAsTouched(); if (this.started() || this.nickname.invalid || !this.quiz()) return;
     const original = this.quizzes.find(this.id());
     if (!original) return;
+    const recentKey = `quizmaster.recent.${this.auth.profile()?.id}.${original.id}`;
     let recent: string[] = [];
-    try { const value: unknown = JSON.parse(localStorage.getItem(`quizmaster.recent.${original.id}`) ?? '[]'); if (Array.isArray(value)) recent = value.filter((v): v is string => typeof v === 'string'); } catch { /* Recent history is optional. */ }
+    try { const value: unknown = JSON.parse(localStorage.getItem(recentKey) ?? '[]'); if (Array.isArray(value)) recent = value.filter((v): v is string => typeof v === 'string'); } catch { /* Recent history is optional. */ }
     let seed = crypto.getRandomValues(new Uint32Array(1))[0];
     const previousSeed = recent.find(value => value.startsWith('seed:'));
     if (previousSeed === `seed:${seed}`) seed = (seed + 1) >>> 0;
@@ -92,7 +97,7 @@ export class PassageQuizComponent implements OnDestroy {
       session = makeSurvivalQuiz(original, levels, perLevel, seededRandom(seed));
     } else session = makeSessionQuiz(original, recent, seededRandom(seed), generated);
     this.sessionQuiz.set(session);
-    try { localStorage.setItem(`quizmaster.recent.${original.id}`, JSON.stringify([`seed:${seed}`, ...session.questions.flatMap(q => [q.id, `content:${questionContentKey(q)}`])])); } catch { /* Play remains available without storage. */ }
+    try { localStorage.setItem(recentKey, JSON.stringify([`seed:${seed}`, ...session.questions.flatMap(q => [q.id, `content:${questionContentKey(q)}`])])); } catch { /* Play remains available without storage. */ }
     this.pseudo = this.nickname.value.trim(); this.usesTraining = settings.training; this.usesExam.set(settings.exam); this.usesGlobal = settings.global; this.startTime = new Date().toISOString(); this.attemptId = crypto.randomUUID();
     this.index.set(0); this.answers.set([]); this.finished.set(false); this.started.set(true); this.timer.start(settings.global, settings.timedQuestion, settings.globalSeconds, settings.questionSeconds); this.focusQuestion();
   }

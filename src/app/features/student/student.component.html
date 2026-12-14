@@ -1,0 +1,51 @@
+<div class="page-heading">
+  <h1>{{ i.t(page === 'dashboard' ? 'studentSpace' : page === 'quizzes' ? 'catalogue' : 'assessments') }}</h1>
+  <button type="button" [disabled]="busy()" (click)="load()">{{ i.t('refresh') }}</button>
+</div>
+@if (page !== 'exams') {
+  <div class="grid platform-space">
+    <article class="panel"><h2><a routerLink="/catalogue">{{ i.t('practiceBank') }}</a></h2><p>{{ i.t('practiceHelp') }}</p></article>
+    @if (page === 'dashboard') {
+      <article class="panel"><h2><a routerLink="/student/results">{{ i.t('myResults') }}</a></h2><p>{{ i.t('studentResultHelp') }}</p></article>
+      <article class="panel"><h2><a routerLink="/student/history">{{ i.t('history') }}</a></h2><p>{{ i.t('studentHistoryHelp') }}</p></article>
+    }
+  </div>
+}
+@if (page !== 'quizzes') {
+  <form class="panel platform-space" #form="ngForm" (ngSubmit)="join()">
+    <label for="join-code">{{ i.t('accessCode') }}</label>
+    <div class="platform-fields">
+      <input id="join-code" name="code" [(ngModel)]="code" required pattern="[A-Fa-f0-9]{12}"
+        autocomplete="off" autocapitalize="characters" spellcheck="false" minlength="12" maxlength="12" dir="ltr">
+      <button type="submit" class="primary" [disabled]="form.invalid || busy()">{{ i.t('joinAssessment') }}</button>
+    </div>
+  </form>
+}
+@if (busy()) { <p role="status">{{ i.t('loading') }}</p> }
+@if (issue()) { <p class="notice error" role="alert">{{ i.t(issue()) }}</p> }
+<section class="platform-space">
+  <h2>{{ i.t('availableAssessments') }}</h2>
+  <div class="grid">
+    @for (exam of current(); track exam.id) {
+      <article class="panel">
+        <h3 dir="auto">{{ exam.title }}</h3>
+        <p><span class="badge">{{ i.t(modeLabels[exam.mode]) }}</span></p>
+        <p>{{ i.t('endsAt') }} {{ i.date(exam.ends_at) }}</p>
+        <a class="button primary" [routerLink]="['/student/exam', exam.id]">{{ i.t(exam.attempt_id ? 'resumeAssessment' : 'viewAssessment') }}</a>
+      </article>
+    } @empty { @if (!busy() && !issue()) { <p class="muted">{{ i.t('noAvailableAssessments') }}</p> } }
+  </div>
+</section>
+<section>
+  <h2>{{ i.t('upcomingAssessments') }}</h2>
+  <div class="grid">
+    @for (exam of upcoming(); track exam.id) {
+      <article class="panel">
+        <h3 dir="auto">{{ exam.title }}</h3>
+        <p><span class="badge">{{ i.t(modeLabels[exam.mode]) }}</span></p>
+        <p>{{ i.date(exam.starts_at) }}</p>
+        <a [routerLink]="['/student/exam', exam.id]">{{ i.t('viewAssessment') }}</a>
+      </article>
+    } @empty { @if (!busy() && !issue()) { <p class="muted">{{ i.t('noUpcomingAssessments') }}</p> } }
+  </div>
+</section>

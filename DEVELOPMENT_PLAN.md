@@ -1,4 +1,36 @@
-# QuizMaster V2 — suivi de développement
+# QuizMaster — plan de développement
+
+## Plateforme Professeur et Étudiant
+
+| Phase | Réalisation |
+| --- | --- |
+| 1. Audit | Lecture du dépôt, de la documentation, des parcours V2 et des tests. Supabase JS déjà présent parmi les modifications locales |
+| 2. Base de données | Tables et déclencheurs, droits minimaux, RLS, instantanés, RPC versionnées et planification de l’expiration avec Supabase Cron |
+| 3. Authentification | Connexion, inscription étudiante, vérification e-mail, récupération PKCE, déconnexion, profil vérifié et guards |
+| 4. Espace Professeur | Bibliothèque privée, création et édition avec l’ancien formulaire, duplication, suppression, import/export JSON et copie de la banque locale |
+| 5. Espace Étudiant | Tableau de bord, évaluations disponibles et à venir, code d’accès, résultats et historique local par compte |
+| 6. Publication | Paramétrage, calendrier, codes, publication et dépublication, autorisation des corrections après clôture |
+| 7. Passage et anti-triche | Échéances serveur, reprise, enregistrement des réponses, gestion des événements navigateur, seuil et remise idempotente |
+| 8. Rapports | Notes, participants, moyenne, réussite, événements horodatés et export CSV |
+| 9. Validation | Contrôles Angular et scénario PostgreSQL de permissions et de cycle de vie |
+| 10. Déploiement | Configuration SPA Vercel et procédures Supabase, validation réelle à effectuer dans les environnements de l’établissement |
+
+## Validation réalisée
+
+- Vérification TypeScript, 18 fichiers de tests Node.js et build de production réussis.
+- Quatre migrations appliquées sur PostgreSQL 18, avec un schéma Auth minimal de test. Les assertions SQL couvrent les droits, les dates, la reprise, la protection des corrections, la notation, l’idempotence et la remise après violation ou expiration.
+- Parcours Chromium validé avec l’API Supabase simulée et les en-têtes de sécurité de Vercel. Le test a couvert l’inscription, la récupération PKCE, la connexion et la déconnexion, les redirections par rôle, le plein écran, la reprise des réponses, la remise après trois violations et le RTL sur une largeur mobile.
+- Les envois d’e-mails, la planification via l’extension Cron hébergée et le routage sur Vercel demandent une validation dans les environnements de l’établissement.
+
+## Validation avant ouverture
+
+- Tester une inscription confirmée et une récupération de mot de passe avec le fournisseur d’e-mails Supabase de l’environnement cible.
+- Valider le lancement sur les navigateurs et appareils de l’établissement. Identifier les appareils où le plein écran est refusé et décider de la procédure avec Safe Exam Browser si nécessaire.
+- Faire passer une tentative avec deux comptes étudiants distincts. Vérifier les réponses enregistrées après un rechargement, l’expiration sans onglet, les droits d’un second professeur et la confidentialité des corrections.
+- Vérifier la réécriture des routes sur la preview Vercel et le succès des exécutions du job Cron.
+- Si le volume augmente, paginer les rapports et définir la rétention des tentatives et violations selon les règles de l’établissement.
+
+## Historique V2
 
 ## Phase 1 — Sécurisation : en cours
 

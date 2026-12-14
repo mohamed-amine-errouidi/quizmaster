@@ -1,0 +1,45 @@
+<div class="page-heading">
+  <h1>{{ i.t(participantsPage ? 'participants' : 'results') }}</h1>
+  <div class="actions">
+    <button type="button" [disabled]="busy()" (click)="load()">{{ i.t('refresh') }}</button>
+    @if (!participantsPage) { <button type="button" [disabled]="!filtered().length || busy()" (click)="export()">{{ i.t('exportCsv') }}</button> }
+  </div>
+</div>
+@if (busy()) { <p role="status">{{ i.t('loading') }}</p> }
+@if (issue()) { <p class="notice error" role="alert">{{ i.t(issue()) }}</p> }
+@if (rows().length) {
+  <div class="field"><label for="report-exam">{{ i.t('assessment') }}</label>
+    <select id="report-exam" #exam [value]="selectedExam()" (change)="selectedExam.set(exam.value)">
+      <option value="">{{ i.t('allAssessments') }}</option>
+      @for (entry of exams(); track entry[0]) { <option [value]="entry[0]">{{ entry[1] }}</option> }
+    </select>
+  </div>
+  <div class="platform-metrics">
+    <p>{{ i.t('participantCount', {n: participants()}) }}</p>
+    @if (!participantsPage && graded().length) {
+      <p>{{ i.t('averagePercent', {n: meanPercent()}) }}</p>
+      <p>{{ i.t('passRate', {n: passRate()}) }}</p>
+    }
+  </div>
+  <div class="table-wrap panel"><table>
+    <thead><tr><th scope="col">{{ i.t('student') }}</th><th scope="col">{{ i.t('assessment') }}</th><th scope="col">{{ i.t('startedAt') }}</th><th scope="col">{{ i.t('status') }}</th>
+      @if (!participantsPage) { <th scope="col">{{ i.t('score') }}</th><th scope="col">{{ i.t('violations') }}</th> }
+    </tr></thead>
+    <tbody>
+      @for (row of filtered(); track row.attempt_id) {
+        <tr>
+          <td><bdi>{{ row.student }}</bdi></td><td><bdi>{{ row.title }}</bdi></td><td>{{ i.date(row.started_at) }}</td>
+          <td>{{ i.t(row.reason ? 'reason_' + row.reason : 'inProgress') }} @if (row.submitted_at) { <br>{{ i.date(row.submitted_at) }} }</td>
+          @if (!participantsPage) {
+            <td>@if (row.result; as grade) { {{ grade.score }} / {{ grade.max_score }}<br>{{ i.t(grade.passed ? 'passed' : 'failedAssessment') }} } @else { — }</td>
+            <td>@if (row.violations.length) {
+              <details><summary>{{ row.violations.length }}</summary><ul>
+                @for (event of row.violations; track $index) { <li>{{ i.t('violation_' + event.kind) }} · {{ i.date(event.created_at) }}</li> }
+              </ul></details>
+            } @else { 0 }</td>
+          }
+        </tr>
+      } @empty { <tr><td [attr.colspan]="participantsPage ? 4 : 6">{{ i.t('noParticipants') }}</td></tr> }
+    </tbody>
+  </table></div>
+} @else if (!busy() && !issue()) { <p class="muted">{{ i.t('noParticipants') }}</p> }
