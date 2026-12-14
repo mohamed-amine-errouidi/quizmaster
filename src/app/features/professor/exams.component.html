@@ -1,0 +1,48 @@
+<div class="page-heading"><h1>{{ i.t('assessments') }}</h1><button type="button" class="primary" [disabled]="busy() || !canCreate()" (click)="edit()">{{ i.t('createAssessment') }}</button></div>
+@if (busy()) { <p role="status">{{ i.t('loading') }}</p> }
+@if (issue()) { <p class="notice error" role="alert">{{ i.t(issue()) }}</p> }
+@if (notice()) { <p class="notice" role="status">{{ i.t(notice()) }}</p> }
+@if (!busy() && !issue() && !canCreate()) { <p><a routerLink="/professor/quizzes">{{ i.t('assessmentNeedsQuiz') }}</a></p> }
+@if (showForm()) {
+  <form class="panel platform-space" #form="ngForm" (ngSubmit)="save()">
+    <h2>{{ i.t(editing() ? 'editAssessment' : 'createAssessment') }}</h2>
+    <div class="platform-fields">
+      <div class="field"><label for="exam-title">{{ i.t('title') }}</label><input id="exam-title" name="title" required maxlength="200" [(ngModel)]="draft.title" dir="auto"></div>
+      <div class="field"><label for="exam-quiz">{{ i.t('quiz') }}</label><select id="exam-quiz" name="quiz" required [(ngModel)]="draft.quiz">
+        @for (quiz of quizzes(); track quiz.id) { <option [value]="quiz.id">{{ i.text(quiz.titre) }}</option> }
+      </select></div>
+      <div class="field"><label for="exam-mode">{{ i.t('gameMode') }}</label><select id="exam-mode" name="mode" [(ngModel)]="draft.mode">
+        @for (mode of modes; track mode) { <option [value]="mode">{{ i.t(modeLabels[mode]) }}</option> }
+      </select></div>
+      <div class="field"><label for="exam-start">{{ i.t('startsAt') }}</label><input id="exam-start" name="start" type="datetime-local" required [(ngModel)]="draft.starts_at"></div>
+      <div class="field"><label for="exam-end">{{ i.t('endsAt') }}</label><input id="exam-end" name="end" type="datetime-local" required [(ngModel)]="draft.ends_at"></div>
+      <div class="field"><label for="exam-duration">{{ i.t('durationSeconds') }}</label><input id="exam-duration" name="duration" type="number" required min="30" max="14400" step="1" [(ngModel)]="draft.duration_seconds"></div>
+      <div class="field"><label for="exam-points">{{ i.t('pointsCorrect') }}</label><input id="exam-points" name="points" type="number" required min="1" max="100" step="1" [(ngModel)]="draft.points_per_correct"></div>
+      <div class="field"><label for="exam-pass">{{ i.t('passPercent') }}</label><input id="exam-pass" name="pass" type="number" required min="0" max="100" step="1" [(ngModel)]="draft.pass_percent"></div>
+      @if (draft.mode === 'examen') {
+        <div class="field"><label for="exam-violations">{{ i.t('maxViolations') }}</label><input id="exam-violations" name="violations" type="number" required min="1" max="20" step="1" [(ngModel)]="draft.max_violations"></div>
+      }
+    </div>
+    <label class="check-label"><input type="checkbox" name="code" [(ngModel)]="draft.require_code">{{ i.t('requireCode') }}</label>
+    <div class="actions">
+      <button type="submit" class="primary" [disabled]="busy() || form.invalid">{{ i.t('save') }}</button>
+      <button type="button" [disabled]="busy()" (click)="showForm.set(false)">{{ i.t('cancel') }}</button>
+    </div>
+  </form>
+}
+<div class="platform-stack">
+  @for (exam of exams(); track exam.id) {
+    <article class="panel">
+      <h2 dir="auto">{{ exam.title }}</h2>
+      <p><span class="badge">{{ i.t(modeLabels[exam.mode]) }}</span> <span class="badge">{{ i.t(closed(exam) ? 'closed' : exam.published ? 'published' : 'draft') }}</span></p>
+      <p>{{ i.date(exam.starts_at) }} – {{ i.date(exam.ends_at) }} · {{ i.t('secondsCount', {n: exam.duration_seconds}) }}</p>
+      @if (exam.access_code) { <p>{{ i.t('accessCode') }} <code dir="ltr">{{ exam.access_code }}</code></p> }
+      <div class="actions">
+        @if (!exam.published && !exam.has_attempts) { <button type="button" [disabled]="busy()" (click)="edit(exam)">{{ i.t('edit') }}</button> }
+        @if (exam.published || !closed(exam)) { <button type="button" [disabled]="busy()" (click)="toggle(exam)">{{ i.t(exam.published ? 'unpublish' : 'publish') }}</button> }
+        @if (closed(exam)) { <button type="button" [disabled]="busy()" (click)="release(exam)">{{ i.t(exam.release_corrections ? 'hideCorrections' : 'releaseCorrections') }}</button> }
+        <a [routerLink]="['/professor/results']" [queryParams]="{exam: exam.id}">{{ i.t('results') }}</a>
+      </div>
+    </article>
+  } @empty { @if (!busy() && !issue()) { <p class="muted">{{ i.t('noAssessments') }}</p> } }
+</div>

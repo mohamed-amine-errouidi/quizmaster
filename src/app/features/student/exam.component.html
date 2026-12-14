@@ -1,0 +1,80 @@
+<section #zone class="exam-zone platform-stack">
+  @if (assessment(); as exam) {
+    <div class="page-heading"><h1 dir="auto">{{ exam.title }}</h1><span class="badge">{{ i.t(modeLabels[exam.mode]) }}</span></div>
+  }
+  @if (loading()) { <p role="status">{{ i.t('loading') }}</p> }
+  @if (issue()) { <p class="notice error" role="alert">{{ i.t(issue()) }}</p> }
+  @if (attempt()?.submitted_at) {
+    @if (attempt(); as run) {
+      <article class="panel exam-question">
+        <h2>{{ i.t('assessmentSubmitted') }}</h2>
+        <p>{{ i.t('reason_' + run.reason) }}</p>
+        @if (run.result; as result) {
+          <p><strong>{{ result.score }} / {{ result.max_score }}</strong> · {{ i.t(result.passed ? 'passed' : 'failedAssessment') }}</p>
+        }
+        <a class="button primary" routerLink="/student/results">{{ i.t('myResults') }}</a>
+      </article>
+    }
+  } @else if (!active()) {
+    @if (assessment(); as exam) {
+      <article class="panel">
+        <p>{{ i.t('startsAt') }} {{ i.date(exam.starts_at) }} · {{ i.t('endsAt') }} {{ i.date(exam.ends_at) }}</p>
+        <p>{{ i.t('durationSeconds') }} {{ exam.duration_seconds }} · {{ i.t('pointsCorrect') }} {{ exam.points_per_correct }} · {{ i.t('passPercent') }} {{ exam.pass_percent }} %</p>
+        @if (attempt()) { <p class="notice">{{ i.t('resumeClockHelp', {time: format(remaining())}) }}</p> }
+        @if (exam.mode === 'examen') {
+          <h2>{{ i.t('securityRules') }}</h2>
+          <ul>
+            <li>{{ i.t('ruleFullscreen') }}</li><li>{{ i.t('ruleAway') }}</li><li>{{ i.t('ruleClipboard') }}</li>
+            <li>{{ i.t('ruleViolations', {n: exam.max_violations}) }}</li><li>{{ i.t('ruleDeadline') }}</li>
+          </ul>
+        }
+        <div class="actions">
+          <button type="button" class="primary" [disabled]="loading() || upcoming()" (click)="enter()">{{ i.t(upcoming() ? 'exam_not_started' : attempt() ? 'resumeAssessment' : 'startAssessment') }}</button>
+          @if (fallback()) { <button type="button" [disabled]="loading() || upcoming()" (click)="enter(true)">{{ i.t('continueWindowed') }}</button> }
+          <a routerLink="/student/exams">{{ i.t('assessments') }}</a>
+        </div>
+      </article>
+    }
+  } @else if (attempt(); as run) {
+    <div class="platform-metrics" aria-live="off">
+      <p>{{ i.t('timeRemaining') }} <strong class="exam-clock" dir="ltr">{{ format(remaining()) }}</strong></p>
+      @if (questionRemaining() !== null) { <p>{{ i.t('questionTime') }} <strong class="exam-clock" dir="ltr">{{ format(questionRemaining()!) }}</strong></p> }
+      @if (run.mode === 'examen') { <p>{{ i.t('violations') }} {{ run.violations }} / {{ run.max_violations }}</p> }
+    </div>
+    @if (run.violations > 0 && run.mode === 'examen') {
+      <p class="notice error" role="alert">{{ i.t(run.violations === run.max_violations - 1 ? 'lastViolationWarning' : 'violationWarning') }}
+        <button type="button" (click)="returnToFullscreen()">{{ i.t('returnFullscreen') }}</button>
+      </p>
+    }
+    @if (navigable()) {
+      <nav class="actions" [attr.aria-label]="i.t('questionNavigation')">
+        @for (item of run.questions; track item.id; let n = $index) {
+          <button type="button" [attr.aria-current]="n === index() ? 'step' : null" [attr.aria-label]="i.t('questionNumber', {n: n + 1}) + (marked().includes(n) ? ' · ' + i.t('markedQuestion') : '')" (click)="select(n)">
+            {{ n + 1 }} @if (marked().includes(n)) { <span aria-hidden="true">⚑</span> } @else if (run.answers[item.id] != null) { <span aria-hidden="true">✓</span> }
+          </button>
+        }
+      </nav>
+    }
+    @if (question(); as item) {
+      <article class="panel exam-question platform-stack" animate.enter="fade-in">
+        <p>{{ i.t('questionNumber', {n: (navigable() ? index() : run.current_index) + 1}) }} / {{ run.question_count }}</p>
+        <h2 id="assessment-question" tabindex="-1" dir="auto">{{ i.text(item.enonce) }}</h2>
+        @for (choice of item.choix; track $index) {
+          <button type="button" class="exam-choice" dir="auto" [attr.aria-pressed]="run.answers[item.id] === $index"
+            [disabled]="saving() || remaining() === 0 || questionRemaining() === 0" (click)="answer(item.id, $index)">{{ i.text(choice) }}</button>
+        }
+        <p role="status">{{ i.t(saving() ? 'savingAnswer' : saveStatus() || 'autoSaveHelp') }}</p>
+      </article>
+    }
+    <div class="actions">
+      @if (navigable()) {
+        <button type="button" [disabled]="index() === 0" (click)="select(index() - 1)">{{ i.t('previousQuestion') }}</button>
+        <button type="button" (click)="toggleMark()">{{ i.t(marked().includes(index()) ? 'unmarkQuestion' : 'markQuestion') }}</button>
+        <button type="button" [disabled]="index() >= run.question_count - 1" (click)="select(index() + 1)">{{ i.t('next') }}</button>
+      }
+      <button type="button" class="primary" [disabled]="waiting() || saving() || remaining() === 0" (click)="submit()">{{ i.t('submitAssessment') }}</button>
+    </div>
+  } @else if (!loading()) {
+    <a routerLink="/student/exams">{{ i.t('assessments') }}</a>
+  }
+</section>

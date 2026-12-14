@@ -1,0 +1,38 @@
+@if (page === 'dashboard') {
+  <div class="page-heading"><h1>{{ i.t('professorSpace') }}</h1><a class="button primary" routerLink="/professor/quizzes/create">{{ i.t('createQuiz') }}</a></div>
+  <div class="grid">
+    <article class="panel"><h2><a routerLink="/professor/quizzes">{{ i.t('manageQuizzes') }}</a></h2><p>{{ i.t('professorQuizHelp') }}</p></article>
+    <article class="panel"><h2><a routerLink="/professor/exams">{{ i.t('assessments') }}</a></h2><p>{{ i.t('professorExamHelp') }}</p></article>
+    <article class="panel"><h2><a routerLink="/professor/results">{{ i.t('results') }}</a></h2><p>{{ i.t('professorResultHelp') }}</p></article>
+    <article class="panel"><h2><a routerLink="/professor/students">{{ i.t('participants') }}</a></h2><p>{{ i.t('professorStudentHelp') }}</p></article>
+    <article class="panel"><h2><a routerLink="/catalogue">{{ i.t('practiceBank') }}</a></h2><p>{{ i.t('practiceHelp') }}</p></article>
+  </div>
+} @else {
+  <div class="page-heading"><h1>{{ i.t('manageQuizzes') }}</h1><a class="button primary" routerLink="/professor/quizzes/create">{{ i.t('createQuiz') }}</a></div>
+  <div class="actions platform-space">
+    <button type="button" [disabled]="busy()" (click)="migrateLocal()">{{ i.t('copyLocalQuizzes') }}</button>
+    <button type="button" [disabled]="busy()" (click)="importBank()">{{ i.t('copyPracticeBank') }}</button>
+    <label for="quiz-json" class="sr-only">{{ i.t('import') }}</label>
+    <input type="file" id="quiz-json" #file class="sr-only" tabindex="-1" accept=".json,application/json" (change)="importFile($event)">
+    <button type="button" [disabled]="busy()" (click)="file.click()">{{ i.t('import') }}</button>
+    <button type="button" [disabled]="!quizzes().length || busy()" (click)="export()">{{ i.t('exportAll') }}</button>
+  </div>
+  @if (issue()) { <p class="notice error" role="alert">{{ i.t(issue()) }}</p> }
+  @if (busy()) { <p role="status">{{ i.t('loading') }}</p> }
+  @if (notice()) { <p class="notice" role="status">{{ i.t(notice()) }}</p> }
+  <div class="grid">
+    @for (quiz of quizzes(); track quiz.id) {
+      <article class="panel">
+        <h2 dir="auto">{{ i.text(quiz.titre) }}</h2>
+        <p>{{ i.text(quiz.categorie) }} · {{ i.t('questionCount', {n: quiz.questions.length}) }}</p>
+        <div class="actions">
+          <a class="button" [routerLink]="['/professor/quizzes', quiz.id, 'edit']">{{ i.t('edit') }}</a>
+          <button type="button" [disabled]="busy()" (click)="duplicate(quiz)">{{ i.t('duplicate') }}</button>
+          <button type="button" class="danger" [disabled]="busy()" (click)="remove(quiz)">{{ i.t('delete') }}</button>
+        </div>
+      </article>
+    } @empty {
+      @if (!busy() && !issue()) { <p class="muted">{{ i.t('noQuiz') }}</p> }
+    }
+  </div>
+}

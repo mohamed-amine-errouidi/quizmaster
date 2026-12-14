@@ -5,12 +5,36 @@
   <header><div class="nav-shell"><a class="brand" routerLink="/" aria-label="QuizMaster"><span class="brand-icon" aria-hidden="true">Q</span>QuizMaster<span class="brand-dot" aria-hidden="true">.</span></a>
   <nav [attr.aria-label]="i.t('navigation')">
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" ariaCurrentWhenActive="page">{{ i.t('home') }}</a>
-    <a routerLink="/catalogue" routerLinkActive="active" ariaCurrentWhenActive="page">{{ i.t('catalogue') }}</a>
-    <a routerLink="/creer" routerLinkActive="active" ariaCurrentWhenActive="page">{{ i.t('create') }}</a>
-    <a routerLink="/historique" routerLinkActive="active" ariaCurrentWhenActive="page">{{ i.t('history') }}</a>
+    @if (auth.recovering()) {
+      <a routerLink="/reset-password">{{ i.t('reset-password') }}</a>
+    } @else if (auth.profile(); as profile) {
+      <a [routerLink]="dashboard(profile.role)" routerLinkActive="active" ariaCurrentWhenActive="page">{{ i.t('dashboard') }}</a>
+      @if (profile.role === 'professor') {
+        <a routerLink="/professor/quizzes" routerLinkActive="active" ariaCurrentWhenActive="page">{{ i.t('manageQuizzes') }}</a>
+        <a routerLink="/professor/exams" routerLinkActive="active" ariaCurrentWhenActive="page">{{ i.t('assessments') }}</a>
+        <a routerLink="/professor/students" routerLinkActive="active" ariaCurrentWhenActive="page">{{ i.t('participants') }}</a>
+        <a routerLink="/professor/results" routerLinkActive="active" ariaCurrentWhenActive="page">{{ i.t('results') }}</a>
+      } @else {
+        <a routerLink="/student/quizzes" routerLinkActive="active" ariaCurrentWhenActive="page">{{ i.t('catalogue') }}</a>
+        <a routerLink="/student/exams" routerLinkActive="active" ariaCurrentWhenActive="page">{{ i.t('assessments') }}</a>
+        <a routerLink="/student/results" routerLinkActive="active" ariaCurrentWhenActive="page">{{ i.t('myResults') }}</a>
+        <a routerLink="/student/history" routerLinkActive="active" ariaCurrentWhenActive="page">{{ i.t('history') }}</a>
+      }
+    } @else {
+      <a routerLink="/login" routerLinkActive="active" ariaCurrentWhenActive="page">{{ i.t('login') }}</a>
+      <a routerLink="/register" routerLinkActive="active" ariaCurrentWhenActive="page">{{ i.t('register') }}</a>
+    }
   </nav>
-  <div class="preferences"><app-langue-selector /><button class="theme-button" type="button" [attr.aria-label]="i.t(dark() ? 'lightMode' : 'darkMode')" [attr.title]="i.t(dark() ? 'lightMode' : 'darkMode')" [attr.aria-pressed]="dark()" (click)="dark.set(!dark())"><span aria-hidden="true">{{ dark() ? '☀' : '☾' }}</span></button></div></div></header>
+  <div class="preferences">
+    @if (auth.profile(); as profile) {
+      @if (!auth.recovering()) {
+        <span class="account-label"><bdi>{{ profile.display_name }}</bdi> · {{ i.t(profile.role) }}</span>
+        <button type="button" [disabled]="signingOut()" (click)="logout()">{{ i.t('logout') }}</button>
+      }
+    }
+    <app-langue-selector /><button class="theme-button" type="button" [attr.aria-label]="i.t(dark() ? 'lightMode' : 'darkMode')" [attr.title]="i.t(dark() ? 'lightMode' : 'darkMode')" [attr.aria-pressed]="dark()" (click)="dark.set(!dark())"><span aria-hidden="true">{{ dark() ? '☀' : '☾' }}</span></button></div></div></header>
   <main id="main" class="container" tabindex="-1">
+    @if (authIssue()) { <p role="alert" class="notice error">{{ i.t(authIssue()) }}</p> }
     @if (quizzes.issue()) { <p class="notice error" role="alert">{{ i.t(quizzes.issue()) }}</p> }
     @if (quizzes.loadFailed()) { <p class="notice error" role="alert">{{ i.t('loadError') }}</p> }
     <router-outlet />

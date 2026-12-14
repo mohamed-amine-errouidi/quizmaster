@@ -5,7 +5,7 @@
     <section class="panel quiz-summary" [attr.aria-label]="i.t('modeQuizSummary')"><div><span class="eyebrow">{{ i.t('modeQuizSummary') }}</span><h2 dir="auto"><bdi>{{ i.text(q.titre) }}</bdi></h2></div><div class="summary-details"><span>{{ i.t('category') }}: <bdi>{{ i.text(q.categorie) }}</bdi></span><span>{{ i.t('difficulty') }}: {{ i.t(q.difficulte) }}</span><span>@if (selectedMode() === 'survie') { {{ i.t('modeSurvivalCount') }} } @else { {{ i.t('questionCount', {n:plannedQuestions(q)}) }} }</span></div></section>
     <form (submit)="$event.preventDefault(); start()">
       <div class="mode-grid" role="group" [attr.aria-label]="i.t('modeChooseTitle')">
-        @for (mode of modes; track mode.id) {
+        @for (mode of visibleModes(); track mode.id) {
           <button type="button" class="mode-card" [class]="'mode-card mode-' + mode.id" [class.selected]="selectedMode() === mode.id" [attr.aria-pressed]="selectedMode() === mode.id" (click)="selectMode(mode.id)">
             <span class="mode-top"><span class="mode-icon" aria-hidden="true">{{ mode.icon }}</span><span class="mode-check" aria-hidden="true">{{ selectedMode() === mode.id ? '✓' : '' }}</span></span>
             <strong class="mode-title">{{ i.t(mode.title) }}</strong><span class="mode-description">{{ i.t(mode.description) }}</span>

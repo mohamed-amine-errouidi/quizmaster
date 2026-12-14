@@ -21,23 +21,29 @@ test('all interface languages have matching, nonempty translations and interpola
 test('every literal translation key used in source exists in all three dictionaries',()=>{
   for(const file of files.filter(f=>/\.(ts|html)$/.test(f))) {
     const text=fs.readFileSync(file,'utf8');
-    for(const match of text.matchAll(/\bi\.t\('([^']+)'/g)) for(const dictionary of dictionaries) assert.ok(Object.hasOwn(dictionary,match[1]),`${file}: ${match[1]}`);
+    for(const match of text.matchAll(/\bi\.t\('([^']+)'(?=\s*[,\)])/g)) for(const dictionary of dictionaries) assert.ok(Object.hasOwn(dictionary,match[1]),`${file}: ${match[1]}`);
   }
 });
-test('every component has its own existing SCSS file and all external templates exist',()=>{
-  const components=files.filter(f=>f.endsWith('.component.ts')); assert.equal(components.length,10);
-  for(const file of components) {
-    const text=fs.readFileSync(file,'utf8'); const scss=text.match(/styleUrl: '([^']+)'/);
-    assert.ok(scss,file); assert.ok(fs.existsSync(path.resolve(path.dirname(file),scss[1])));
-    const html=text.match(/templateUrl: '([^']+)'/); if(html) assert.ok(fs.existsSync(path.resolve(path.dirname(file),html[1])));
+test('external component styles and templates exist', () => {
+  for (const file of files.filter(file => file.endsWith('.component.ts'))) {
+    const text = fs.readFileSync(file, 'utf8');
+    for (const [, asset] of text.matchAll(/(?:styleUrl|templateUrl): '([^']+)'/g)) {
+      assert.ok(fs.existsSync(path.resolve(path.dirname(file), asset)), `${file}: ${asset}`);
+    }
   }
 });
-test('all six required screens are lazy loaded and source has no backend integration',()=>{
-  const routes=read('src/app/app.routes.ts'); assert.equal((routes.match(/loadComponent:/g)??[]).length,6);
-  for(const route of ["path: ''","path: 'catalogue'","path: 'creer'","path: 'quiz/:id'","path: 'resultats/:id'","path: 'historique'"]) assert.ok(routes.includes(route));
-  const config=read('src/app/app.config.ts'); assert.ok(config.includes('provideHttpClient'));
-  const appFiles=files.filter(f=>/\.(ts|html)$/.test(f)).map(f=>fs.readFileSync(f,'utf8')).join('\n');
-  assert.equal(/https?:\/\//.test(appFiles),false);
+test('auth and workspace entry points use lazy routes and the legacy editor redirects to the guarded workspace', () => {
+  const routes = read('src/app/app.routes.ts');
+  for (const path of ['', 'login', 'register', 'forgot-password', 'reset-password', 'dashboard',
+    'quizzes', 'quizzes/create', 'exams', 'students', 'results', 'history', 'catalogue', 'quiz/:id',
+    'resultats/:id', 'historique']) {
+    assert.match(routes, new RegExp("path: '" + path + "'[^}]+loadComponent:"));
+  }
+  assert.match(routes, /path: 'exam\/:id', loadChildren:/);
+  assert.match(routes, /path: 'creer', redirectTo: 'professor\/quizzes\/create'/);
+  assert.match(routes, /canActivateChild: \[roleGuard\('professor'\)\]/);
+  assert.match(routes, /canActivateChild: \[roleGuard\('student'\)\]/);
+  assert.ok(read('src/app/app.config.ts').includes('provideZonelessChangeDetection'));
 });
 
 test('provided questions have unique ids and complete translated explanations', () => {

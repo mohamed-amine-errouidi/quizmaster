@@ -1,0 +1,29 @@
+<div class="page-heading"><h1>{{ i.t(history ? 'assessmentHistory' : 'myResults') }}</h1><a routerLink="/student/exams">{{ i.t('assessments') }}</a></div>
+@if (issue()) { <p class="notice error" role="alert">{{ i.t(issue()) }}</p> }
+@if (busy()) { <p role="status">{{ i.t('loading') }}</p> }
+<div class="platform-stack platform-space">
+  @for (result of results(); track result.attempt_id) {
+    <article class="panel">
+      <h2 dir="auto">{{ result.title }}</h2>
+      <p>{{ i.t(modeLabels[result.mode]) }} · {{ i.date(result.submitted_at) }} · {{ i.t('reason_' + result.reason) }}</p>
+      <p><strong>{{ result.score }} / {{ result.max_score }}</strong> · {{ i.t(result.passed ? 'passed' : 'failedAssessment') }} · {{ i.t('correctCount', {n: result.correct_count, total: result.question_count}) }}</p>
+      @if (result.corrections_available) {
+        <button type="button" [disabled]="busy()" (click)="show(result)">{{ i.t('viewCorrections') }}</button>
+        @if (selected() === result.attempt_id) {
+          @if (corrections(); as items) {
+            <ol>
+              @for (question of items; track question.id) {
+                <li><strong dir="auto">{{ i.text(question.enonce) }}</strong>
+                  <p>{{ i.t('answerGiven') }} <bdi>{{ question.choice === null ? i.t('unanswered') : i.text(question.choix[question.choice]) }}</bdi><br>
+                  {{ i.t('correctAnswer') }} <bdi>{{ i.text(question.choix[question.bonneReponse]) }}</bdi></p>
+                  @if (question.explication) { <p dir="auto">{{ i.text(question.explication) }}</p> }
+                </li>
+              }
+            </ol>
+          } @else if (!busy() && !issue()) { <p>{{ i.t('correctionsPending') }}</p> }
+        }
+      } @else { <p class="muted">{{ i.t('correctionsPending') }}</p> }
+    </article>
+  } @empty { @if (!busy() && !issue()) { <p class="muted">{{ i.t('noPersonalResults') }}</p> } }
+</div>
+@if (history) { <app-historique /> }

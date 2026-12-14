@@ -3,3 +3,10 @@ dist/
 .angular/
 out-tsc/
 .DS_Store
+.idea/
+.env
+.env.local
+src/assets/runtime-config.json
+src/environments/environment.ts
+supabase/.temp/
+supabase/.branches/

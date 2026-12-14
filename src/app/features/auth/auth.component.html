@@ -1,0 +1,25 @@
+<section class="panel platform-form auth-form">
+  <h1>{{ i.t(page) }}</h1>
+  @if (issue()) { <p class="notice error" role="alert">{{ i.t(issue()) }}</p> }
+  @if (page === 'reset-password' && !auth.recovering() && !loading() && !notice()) { <p class="notice error" role="alert">{{ i.t('recoveryMissing') }}</p> }
+  @if (notice()) { <p class="notice" role="status">{{ i.t(notice()) }}</p> }
+  @if (page !== 'reset-password' || auth.recovering()) {
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      @if (page === 'register') {
+        <div class="field"><label for="display-name">{{ i.t('displayName') }}</label><input id="display-name" formControlName="name" required maxlength="100" autocomplete="name"></div>
+      }
+      @if (page !== 'reset-password') {
+        <div class="field"><label for="email">{{ i.t('email') }}</label><input id="email" type="email" formControlName="email" required email autocomplete="email" dir="ltr"></div>
+      }
+      @if (page !== 'forgot-password') {
+        <div class="field"><label for="password">{{ i.t('password') }}</label><input id="password" type="password" formControlName="password" required [minlength]="page === 'login' ? 1 : 8" [autocomplete]="page === 'login' ? 'current-password' : 'new-password'" dir="ltr"></div>
+      }
+      <button type="submit" class="primary" [disabled]="form.invalid || loading()">{{ i.t(loading() ? 'loading' : page) }}</button>
+    </form>
+  }
+  <div class="actions">
+    @if (page !== 'login') { <a routerLink="/login">{{ i.t('login') }}</a> }
+    @if (page === 'login') { <a routerLink="/register">{{ i.t('register') }}</a> }
+    @if (page === 'login' || page === 'reset-password') { <a routerLink="/forgot-password">{{ i.t('forgot-password') }}</a> }
+  </div>
+</section>
