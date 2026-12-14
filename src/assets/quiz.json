@@ -1,0 +1,515 @@
+[
+  {
+    "id": "mathematiques",
+    "titre": {
+      "fr": "Les nombres au quotidien",
+      "en": "Everyday numbers",
+      "ar": "الأعداد في حياتنا اليومية"
+    },
+    "categorie": {
+      "fr": "Mathématiques",
+      "en": "Mathematics",
+      "ar": "الرياضيات"
+    },
+    "difficulte": "facile",
+    "questions": [
+      {
+        "id": "math-1",
+        "enonce": {
+          "fr": "Combien font 7 × 8 ?",
+          "en": "What is 7 × 8?",
+          "ar": "ما حاصل ضرب 7 × 8؟"
+        },
+        "choix": [
+          {
+            "fr": "54",
+            "en": "54",
+            "ar": "54"
+          },
+          {
+            "fr": "56",
+            "en": "56",
+            "ar": "56"
+          },
+          {
+            "fr": "64",
+            "en": "64",
+            "ar": "64"
+          },
+          {
+            "fr": "48",
+            "en": "48",
+            "ar": "48"
+          }
+        ],
+        "bonneReponse": 1
+      },
+      {
+        "id": "math-2",
+        "enonce": {
+          "fr": "Quel est le quart de 100 ?",
+          "en": "What is one quarter of 100?",
+          "ar": "ما ربع العدد 100؟"
+        },
+        "choix": [
+          {
+            "fr": "20",
+            "en": "20",
+            "ar": "20"
+          },
+          {
+            "fr": "50",
+            "en": "50",
+            "ar": "50"
+          },
+          {
+            "fr": "25",
+            "en": "25",
+            "ar": "25"
+          },
+          {
+            "fr": "40",
+            "en": "40",
+            "ar": "40"
+          }
+        ],
+        "bonneReponse": 2
+      },
+      {
+        "id": "math-3",
+        "enonce": {
+          "fr": "Combien de côtés possède un triangle ?",
+          "en": "How many sides does a triangle have?",
+          "ar": "كم ضلعًا للمثلث؟"
+        },
+        "choix": [
+          {
+            "fr": "3",
+            "en": "3",
+            "ar": "3"
+          },
+          {
+            "fr": "4",
+            "en": "4",
+            "ar": "4"
+          },
+          {
+            "fr": "5",
+            "en": "5",
+            "ar": "5"
+          },
+          {
+            "fr": "6",
+            "en": "6",
+            "ar": "6"
+          }
+        ],
+        "bonneReponse": 0
+      },
+      {
+        "id": "math-4",
+        "enonce": {
+          "fr": "Quel nombre est pair ?",
+          "en": "Which number is even?",
+          "ar": "أي عدد من هذه الأعداد زوجي؟"
+        },
+        "choix": [
+          {
+            "fr": "13",
+            "en": "13",
+            "ar": "13"
+          },
+          {
+            "fr": "17",
+            "en": "17",
+            "ar": "17"
+          },
+          {
+            "fr": "21",
+            "en": "21",
+            "ar": "21"
+          },
+          {
+            "fr": "24",
+            "en": "24",
+            "ar": "24"
+          }
+        ],
+        "bonneReponse": 3
+      },
+      {
+        "id": "math-5",
+        "enonce": {
+          "fr": "Combien de minutes y a-t-il dans deux heures ?",
+          "en": "How many minutes are there in two hours?",
+          "ar": "كم دقيقة في ساعتين؟"
+        },
+        "choix": [
+          {
+            "fr": "60",
+            "en": "60",
+            "ar": "60"
+          },
+          {
+            "fr": "90",
+            "en": "90",
+            "ar": "90"
+          },
+          {
+            "fr": "120",
+            "en": "120",
+            "ar": "120"
+          },
+          {
+            "fr": "180",
+            "en": "180",
+            "ar": "180"
+          }
+        ],
+        "bonneReponse": 2
+      }
+    ]
+  },
+  {
+    "id": "langue-francaise",
+    "titre": {
+      "fr": "Les mots et leurs sens",
+      "en": "French words and meanings",
+      "ar": "الكلمات الفرنسية ومعانيها"
+    },
+    "categorie": {
+      "fr": "Langues",
+      "en": "Languages",
+      "ar": "اللغات"
+    },
+    "difficulte": "moyen",
+    "questions": [
+      {
+        "id": "lang-1",
+        "enonce": {
+          "fr": "Quel est le pluriel français de « cheval » ?",
+          "en": "What is the French plural of “cheval”?",
+          "ar": "ما جمع كلمة « cheval » بالفرنسية؟"
+        },
+        "choix": [
+          {
+            "fr": "Chevals",
+            "en": "Chevals",
+            "ar": "Chevals"
+          },
+          {
+            "fr": "Chevaux",
+            "en": "Chevaux",
+            "ar": "Chevaux"
+          },
+          {
+            "fr": "Chevaus",
+            "en": "Chevaus",
+            "ar": "Chevaus"
+          },
+          {
+            "fr": "Chevales",
+            "en": "Chevales",
+            "ar": "Chevales"
+          }
+        ],
+        "bonneReponse": 1
+      },
+      {
+        "id": "lang-2",
+        "enonce": {
+          "fr": "Quel mot français est le contraire de « rapide » ?",
+          "en": "Which French word is the opposite of “rapide”?",
+          "ar": "ما الكلمة الفرنسية المضادة لكلمة « rapide »؟"
+        },
+        "choix": [
+          {
+            "fr": "Lent",
+            "en": "Lent",
+            "ar": "Lent"
+          },
+          {
+            "fr": "Grand",
+            "en": "Grand",
+            "ar": "Grand"
+          },
+          {
+            "fr": "Fort",
+            "en": "Fort",
+            "ar": "Fort"
+          },
+          {
+            "fr": "Clair",
+            "en": "Clair",
+            "ar": "Clair"
+          }
+        ],
+        "bonneReponse": 0
+      },
+      {
+        "id": "lang-3",
+        "enonce": {
+          "fr": "Dans « Le chat dort », quel mot est le verbe ?",
+          "en": "In “Le chat dort”, which word is the verb?",
+          "ar": "في الجملة الفرنسية « Le chat dort »، أي كلمة هي الفعل؟"
+        },
+        "choix": [
+          {
+            "fr": "Le",
+            "en": "Le",
+            "ar": "Le"
+          },
+          {
+            "fr": "Chat",
+            "en": "Chat",
+            "ar": "Chat"
+          },
+          {
+            "fr": "Le chat",
+            "en": "Le chat",
+            "ar": "Le chat"
+          },
+          {
+            "fr": "Dort",
+            "en": "Dort",
+            "ar": "Dort"
+          }
+        ],
+        "bonneReponse": 3
+      },
+      {
+        "id": "lang-4",
+        "enonce": {
+          "fr": "Quelle phrase française est au futur simple ?",
+          "en": "Which French sentence uses the simple future tense?",
+          "ar": "أي جملة فرنسية تستخدم زمن المستقبل البسيط؟"
+        },
+        "choix": [
+          {
+            "fr": "Je mange.",
+            "en": "Je mange.",
+            "ar": "Je mange."
+          },
+          {
+            "fr": "Je mangeais.",
+            "en": "Je mangeais.",
+            "ar": "Je mangeais."
+          },
+          {
+            "fr": "Je mangerai.",
+            "en": "Je mangerai.",
+            "ar": "Je mangerai."
+          },
+          {
+            "fr": "J’ai mangé.",
+            "en": "J’ai mangé.",
+            "ar": "J’ai mangé."
+          }
+        ],
+        "bonneReponse": 2
+      },
+      {
+        "id": "lang-5",
+        "enonce": {
+          "fr": "Quel mot français est un synonyme de « heureux » ?",
+          "en": "Which French word is a synonym of “heureux”?",
+          "ar": "ما الكلمة الفرنسية المرادفة لكلمة « heureux »؟"
+        },
+        "choix": [
+          {
+            "fr": "Triste",
+            "en": "Triste",
+            "ar": "Triste"
+          },
+          {
+            "fr": "Joyeux",
+            "en": "Joyeux",
+            "ar": "Joyeux"
+          },
+          {
+            "fr": "Fatigué",
+            "en": "Fatigué",
+            "ar": "Fatigué"
+          },
+          {
+            "fr": "Fâché",
+            "en": "Fâché",
+            "ar": "Fâché"
+          }
+        ],
+        "bonneReponse": 1
+      }
+    ]
+  },
+  {
+    "id": "logique",
+    "titre": {
+      "fr": "Le défi logique",
+      "en": "The logic challenge",
+      "ar": "تحدي المنطق"
+    },
+    "categorie": {
+      "fr": "Logique",
+      "en": "Logic",
+      "ar": "المنطق"
+    },
+    "difficulte": "difficile",
+    "questions": [
+      {
+        "id": "logic-1",
+        "enonce": {
+          "fr": "Quel nombre complète la suite 2, 6, 12, 20, 30, … si les écarts augmentent de 2 ?",
+          "en": "What comes next in 2, 6, 12, 20, 30, … if each gap increases by 2?",
+          "ar": "ما العدد التالي في المتتالية 2، 6، 12، 20، 30، … إذا زاد الفرق بين كل عددين بمقدار 2؟"
+        },
+        "choix": [
+          {
+            "fr": "36",
+            "en": "36",
+            "ar": "36"
+          },
+          {
+            "fr": "40",
+            "en": "40",
+            "ar": "40"
+          },
+          {
+            "fr": "42",
+            "en": "42",
+            "ar": "42"
+          },
+          {
+            "fr": "44",
+            "en": "44",
+            "ar": "44"
+          }
+        ],
+        "bonneReponse": 2
+      },
+      {
+        "id": "logic-2",
+        "enonce": {
+          "fr": "Tous les A sont B. Aucun B n’est C. Quelle conclusion est certaine ?",
+          "en": "All A are B. No B is C. Which conclusion must be true?",
+          "ar": "كل عناصر A تنتمي إلى B. ولا عنصر من B ينتمي إلى C. ما النتيجة المؤكدة؟"
+        },
+        "choix": [
+          {
+            "fr": "Aucun A n’est C.",
+            "en": "No A is C.",
+            "ar": "لا عنصر من A ينتمي إلى C."
+          },
+          {
+            "fr": "Tous les C sont A.",
+            "en": "All C are A.",
+            "ar": "كل عناصر C تنتمي إلى A."
+          },
+          {
+            "fr": "Tous les B sont A.",
+            "en": "All B are A.",
+            "ar": "كل عناصر B تنتمي إلى A."
+          },
+          {
+            "fr": "Certains A sont C.",
+            "en": "Some A are C.",
+            "ar": "بعض عناصر A تنتمي إلى C."
+          }
+        ],
+        "bonneReponse": 0
+      },
+      {
+        "id": "logic-3",
+        "enonce": {
+          "fr": "Une boîte contient 3 billes rouges et 2 bleues. Sans regarder, combien faut-il en tirer au minimum pour garantir deux billes de même couleur ?",
+          "en": "A box holds 3 red and 2 blue marbles. What is the fewest you must draw without looking to guarantee two of the same color?",
+          "ar": "يحتوي صندوق على 3 كرات حمراء وكرتين زرقاوين. ما أقل عدد يجب سحبه دون النظر لضمان الحصول على كرتين من اللون نفسه؟"
+        },
+        "choix": [
+          {
+            "fr": "2",
+            "en": "2",
+            "ar": "2"
+          },
+          {
+            "fr": "3",
+            "en": "3",
+            "ar": "3"
+          },
+          {
+            "fr": "4",
+            "en": "4",
+            "ar": "4"
+          },
+          {
+            "fr": "5",
+            "en": "5",
+            "ar": "5"
+          }
+        ],
+        "bonneReponse": 1
+      },
+      {
+        "id": "logic-4",
+        "enonce": {
+          "fr": "Si x + y = 10 et x − y = 4, combien vaut x ?",
+          "en": "If x + y = 10 and x − y = 4, what is x?",
+          "ar": "إذا كان x + y = 10 و x − y = 4، فما قيمة x؟"
+        },
+        "choix": [
+          {
+            "fr": "3",
+            "en": "3",
+            "ar": "3"
+          },
+          {
+            "fr": "4",
+            "en": "4",
+            "ar": "4"
+          },
+          {
+            "fr": "6",
+            "en": "6",
+            "ar": "6"
+          },
+          {
+            "fr": "7",
+            "en": "7",
+            "ar": "7"
+          }
+        ],
+        "bonneReponse": 3
+      },
+      {
+        "id": "logic-5",
+        "enonce": {
+          "fr": "Un code contient trois chiffres distincts choisis parmi 1, 2 et 3. Combien de codes différents sont possibles ?",
+          "en": "A code uses three distinct digits chosen from 1, 2, and 3. How many different codes are possible?",
+          "ar": "يتكون رمز من ثلاثة أرقام مختلفة تُختار من 1 و2 و3. كم رمزًا مختلفًا يمكن تكوينه؟"
+        },
+        "choix": [
+          {
+            "fr": "3",
+            "en": "3",
+            "ar": "3"
+          },
+          {
+            "fr": "6",
+            "en": "6",
+            "ar": "6"
+          },
+          {
+            "fr": "9",
+            "en": "9",
+            "ar": "9"
+          },
+          {
+            "fr": "27",
+            "en": "27",
+            "ar": "27"
+          }
+        ],
+        "bonneReponse": 1
+      }
+    ]
+  }
+]

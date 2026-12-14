@@ -1,0 +1,64 @@
+QUIZMASTER — Verification status
+
+Source: M234_MiniProjet_Angular.pdf (both pages) and the user's clarifications.
+No group report or video was created.
+
+PASSED
+- 20 Node.js tests: npm test.
+- Strict TypeScript semantic check of shared models and pure application logic.
+- TypeScript syntax/transpilation checks of all 19 TypeScript source files.
+- Translation key parity and interpolation parity for French, English and Arabic.
+- Initial data: 3 valid quizzes, 5 questions per quiz, 4 choices per question,
+  complete French/English/Arabic text, valid correct-answer indices.
+- Six lazy-loaded route declarations and one SCSS file for each of 10 components.
+
+REQUIREMENTS IMPLEMENTED IN SOURCE
+- Catalogue with title, category, question count and difficulty; clickable cards.
+- Reactive creation form, FormArray, dynamic questions and custom validators.
+- Question-by-question play, 15-second countdown and automatic timeout advance.
+- Immediate green/red correction, textual feedback and Next control.
+- Score, percentage, full answer recap, replay and catalogue navigation.
+- Last 10 completed games in localStorage, clear-history control.
+- Per-quiz top 5 stored in localStorage; nickname required before each game.
+- Angular 21, standalone components, @if/@else/@for, strict TypeScript.
+- Quiz, Question, Reponse, Resultat, EntreeClassement interfaces.
+- signal/computed for question position, score and timers; effect in TimerService.
+- HttpClient loading src/assets/quiz.json and translation dictionaries at startup.
+- Responsive SCSS, 320 px layout rules, Arabic RTL, language selector.
+- Bonus: optional global 5-minute timer alongside per-question timer.
+- Bonus: JSON import/export with validation and downloadable files.
+- Bonus: Angular animate.enter fade between questions.
+- Bonus: category/difficulty filters.
+- Bonus: light/dark toggle.
+
+USER-CLARIFIED RULES
+- Correct = 1 point; incorrect/unanswered = 0.
+- Equal scores: earlier attempt start time ranks first.
+- Global expiration ends the game immediately with a one-point penalty (minimum score zero).
+- Initial quiz content is trilingual; created/imported quizzes may be monolingual.
+- Full AI implementation is authorized; no fabricated student contributions.
+
+PENDING — ENVIRONMENT LIMITATION
+- npm install: blocked by registry.npmjs.org DNS/network access in the sandbox.
+  Angular packages are not available in the local npm cache.
+- Full Angular compiler/template check and production build have not run.
+- The live application has not been opened or exercised in a browser.
+- Mobile 320 px, desktop, dark mode, Arabic RTL and keyboard behavior are
+  implemented but have not been visually/runtime verified.
+
+To finish verification after dependencies are available:
+  npm install
+  npm test
+  npm run check
+  npm run build
+  npm start
+
+Browser checks to perform:
+1. Catalogue in each language; category/difficulty filters; dark/light toggle.
+2. Creation: blank/whitespace fields, missing correct choice, then a valid quiz.
+3. Play: nickname required; correct/wrong correction; Next; timeout advancement.
+4. Finish: score and answer recap; replay; leaderboard ties; reload persistence.
+5. Global timer: expiry while viewing correction; unanswered remainder scores 0.
+6. Import/export round trip; malformed JSON rejected without partial additions.
+7. Complete over 10 games; last 10 retained; top 5 retained; clear only history.
+8. Mobile at 320 px, desktop, keyboard controls and Arabic RTL without overflow.

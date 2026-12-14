@@ -1,0 +1,6 @@
+<a class="quiz-card" [routerLink]="['/quiz', quiz().id]">
+  <div class="card-top"><span class="category" dir="auto">{{ i.text(quiz().categorie) }}</span><span class="badge" [class.hard]="quiz().difficulte === 'difficile'" [class.medium]="quiz().difficulte === 'moyen'">{{ i.t(quiz().difficulte) }}</span></div>
+  <div class="quiz-symbol" aria-hidden="true">?</div>
+  <h3 dir="auto">{{ i.text(quiz().titre) }}</h3>
+  <div class="card-bottom"><span>{{ i.t('questionCount', {n: quiz().questions.length}) }}</span><span class="start-label">{{ i.t('play') }}</span></div>
+</a>
