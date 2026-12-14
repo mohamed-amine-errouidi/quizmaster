@@ -1,17 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { addResult, completeAnswers, finalScore, GLOBAL_SECONDS, isQuiz, isResult, parseQuizzes, parseStoredData, QUESTION_SECONDS, rankEntries, remainingSeconds, resolveTimeouts, scoreQuiz } from '../src/app/core/quiz-logic.ts';
+import { addResult, completeAnswers, finalScore, GLOBAL_SECONDS, isQuiz, isResult, makeSessionQuiz, parseQuizzes, parseStoredData, QUESTION_SECONDS, rankEntries, remainingSeconds, resolveTimeouts, scoreQuiz } from '../src/app/core/quiz-logic.ts';
 const quizzes = JSON.parse(readFileSync(new URL('../src/assets/quiz.json', import.meta.url), 'utf8'));
-const quiz = quizzes[0];
+const quiz = {...quizzes[0], questions: quizzes[0].questions.slice(0, 5)};
 const correct = quiz.questions.map(q => ({questionId:q.id, choixIndex:q.bonneReponse}));
 const empty = () => ({quizzes:[],history:[],rankings:[]});
 const result = (id='r1', score=5, start='2026-01-01T10:00:00Z') => ({id, quizId:quiz.id, quiz, pseudo:'Player', score, total:5, date:'2026-01-01T10:05:00Z', debut:start, reponses:correct, chronoGlobal:true, tempsGlobalExpire:false});
 
-test('initial catalogue has three valid quizzes, five questions each, four choices and complete translations', () => {
-  assert.equal(quizzes.length, 3); assert.deepEqual(parseQuizzes(quizzes), quizzes);
+test('initial catalogue has valid quizzes, four choices and complete translations', () => {
+  assert.deepEqual(parseQuizzes(quizzes), quizzes);
   for (const q of quizzes) {
-    assert.equal(q.questions.length, 5);
+    assert.ok(q.questions.length >= 5);
     for (const text of [q.titre,q.categorie,...q.questions.flatMap(p => [p.enonce,...p.choix])]) for (const lang of ['ar','en','fr']) assert.ok(text[lang]?.trim());
   }
 });
@@ -103,4 +103,64 @@ test('global penalty is bounded, persisted and used in ranking', () => {
   assert.deepEqual(parseStoredData(JSON.stringify(saved)),saved);
   assert.equal(saved.rankings[0].score,4);
   assert.ok(isResult({...result(),tempsGlobalExpire:true}));
+});
+
+test('earlier final question timeout wins over a later global deadline after suspension', () => {
+  const state = resolveTimeouts(quiz, 0, [], 15000, 300000, 400000);
+  assert.equal(state.finished, true);
+  assert.equal(state.globalExpired, false);
+  assert.equal(state.answers.length, 5);
+});
+
+test('global deadline wins when it precedes a question timeout during suspension', () => {
+  const state = resolveTimeouts(quiz, 0, [], 15000, 20000, 100000);
+  assert.equal(state.globalExpired, true);
+  assert.equal(state.index, 1);
+  assert.equal(state.answers.length, 5);
+});
+
+
+test('session selection avoids recently played questions when possible and preserves answers', () => {
+  const source = {...quiz, questions: Array.from({length: 30}, (_, i) => ({...quiz.questions[i % 5], id: `q${i}`}))};
+  const recent = source.questions.slice(0, 10).map(q => q.id);
+  const session = makeSessionQuiz(source, recent, () => 0.5);
+  assert.equal(session.questions.length, 10);
+  assert.ok(session.questions.every(q => !recent.includes(q.id)));
+  for (const question of session.questions) {
+    const original = source.questions.find(q => q.id === question.id);
+    assert.deepEqual(question.choix[question.bonneReponse], original.choix[original.bonneReponse]);
+  }
+});
+
+test('training results survive persistence without affecting competitive rankings', () => {
+  const practice = {...result('practice'), mode:'entrainement', chronoGlobal:false};
+  const data = addResult(empty(),practice);
+  assert.equal(data.history.length,1);
+  assert.equal(data.rankings.length,0);
+  assert.deepEqual(parseStoredData(JSON.stringify(data)),data);
+  assert.equal(isResult({...practice,chronoGlobal:true}),false);
+});
+
+test('exam results are retained and ranked separately from legacy games, even at timeout', () => {
+  const legacy = result('legacy');
+  const exam = {...result('exam'),mode:'examen',tempsGlobalExpire:true,penalite:0};
+  let data = addResult(empty(),legacy);
+  data = addResult(data,exam);
+  assert.equal(isResult(exam),true);
+  assert.equal(rankEntries(data.rankings,quiz.id).length,1);
+  assert.equal(rankEntries(data.rankings,quiz.id,'examen').length,1);
+  assert.deepEqual(parseStoredData(JSON.stringify(data)),data);
+  assert.deepEqual(addResult(data,exam),data);
+  assert.equal(resolveTimeouts(quiz,0,[],null,600000,600000).globalExpired,true);
+});
+
+test('automatic finish records the actual deadline after a suspended tab', () => {
+  const finishedQuestions = resolveTimeouts(quiz, 0, [], 15000, null, 500000);
+  assert.equal(finishedQuestions.endedAt, 75000);
+  const finishedGlobal = resolveTimeouts(quiz, 0, [], null, 300000, 900000);
+  assert.equal(finishedGlobal.endedAt, 300000);
+  const earlier = resolveTimeouts(quiz, 0, [], 15000, 20000, 900000);
+  assert.equal(earlier.endedAt, 20000);
+  const tie = resolveTimeouts(quiz, 0, [], 15000, 15000, 900000);
+  assert.equal(tie.endedAt, 15000); assert.equal(tie.globalExpired, true);
 });

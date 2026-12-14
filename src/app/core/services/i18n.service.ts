@@ -7,10 +7,14 @@ import type { Langue, Texte } from '../../shared/models/quiz.model';
 export class I18nService {
   private readonly http = inject(HttpClient);
   private readonly document = inject(DOCUMENT);
-  readonly langue = signal<Langue>('fr');
+  readonly langue = signal<Langue>(this.savedLanguage());
   readonly failed = signal(false);
   private readonly dictionaries = signal<Record<Langue, Record<string, string>>>({fr: {}, en: {}, ar: {}});
+  private savedLanguage(): Langue {
+    try { const value = localStorage.getItem('quizmaster.language'); return value === 'en' || value === 'ar' ? value : 'fr'; } catch { return 'fr'; }
+  }
   constructor() {
+    effect(() => { try { localStorage.setItem('quizmaster.language', this.langue()); } catch { /* Preferences are optional. */ } });
     effect(() => { this.document.documentElement.lang = this.langue(); this.document.documentElement.dir = this.langue() === 'ar' ? 'rtl' : 'ltr'; });
   }
   async init(): Promise<void> {

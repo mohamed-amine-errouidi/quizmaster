@@ -39,3 +39,14 @@ test('all six required screens are lazy loaded and source has no backend integra
   const appFiles=files.filter(f=>/\.(ts|html)$/.test(f)).map(f=>fs.readFileSync(f,'utf8')).join('\n');
   assert.equal(/https?:\/\//.test(appFiles),false);
 });
+
+test('provided questions have unique ids and complete translated explanations', () => {
+  const quizzes = JSON.parse(read('src/assets/quiz.json'));
+  const ids = new Set();
+  for (const quiz of quizzes) for (const q of quiz.questions) {
+    assert.ok(!ids.has(q.id), `duplicate question id: ${q.id}`);
+    ids.add(q.id);
+    for (const lang of ['fr', 'en', 'ar']) assert.ok(q.explication?.[lang]?.trim(), `${q.id}: ${lang}`);
+    assert.equal(new Set(q.choix.map(c => c.fr)).size, 4, q.id);
+  }
+});

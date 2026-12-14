@@ -8,6 +8,7 @@ import { LangueSelectorComponent } from './shared/components/langue-selector/lan
 export class AppComponent {
   readonly i = inject(I18nService); readonly quizzes = inject(QuizService);
   private readonly document = inject(DOCUMENT);
-  readonly dark = signal(false);
-  constructor() { effect(() => this.document.documentElement.classList.toggle('dark', this.dark())); }
+  readonly dark = signal(this.savedTheme());
+  private savedTheme(): boolean { try { return localStorage.getItem('quizmaster.theme') === 'dark'; } catch { return false; } }
+  constructor() { effect(() => { this.document.documentElement.classList.toggle('dark', this.dark()); try { localStorage.setItem('quizmaster.theme', this.dark() ? 'dark' : 'light'); } catch { /* Preferences are optional. */ } }); }
 }

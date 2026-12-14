@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18nService } from '../../core/services/i18n.service';
 import { QuizService } from '../../core/services/quiz.service';
+import { categoryId } from '../../core/quiz-logic';
 import { CarteQuizComponent } from '../../shared/components/carte-quiz/carte-quiz.component';
 @Component({selector: 'app-catalogue', standalone: true, imports: [RouterLink, CarteQuizComponent], templateUrl: './catalogue.component.html', styleUrl: './catalogue.component.scss'})
 export class CatalogueComponent {
@@ -9,10 +10,10 @@ export class CatalogueComponent {
   readonly category = signal(''); readonly difficulty = signal(''); readonly message = signal(''); readonly error = signal(false);
   readonly categories = computed(() => {
     const categories = new Map<string, string>();
-    for (const quiz of this.quizzes.quizzes()) categories.set(JSON.stringify(quiz.categorie), this.i.text(quiz.categorie));
+    for (const quiz of this.quizzes.quizzes()) categories.set(categoryId(quiz), this.i.text(quiz.categorie));
     return [...categories.entries()].map(([key, label]) => ({key, label}));
   });
-  readonly filtered = computed(() => this.quizzes.quizzes().filter((quiz) => (!this.category() || JSON.stringify(quiz.categorie) === this.category()) && (!this.difficulty() || quiz.difficulte === this.difficulty())));
+  readonly filtered = computed(() => this.quizzes.quizzes().filter((quiz) => (!this.category() || categoryId(quiz) === this.category()) && (!this.difficulty() || quiz.difficulte === this.difficulty())));
   selectCategory(event: Event): void { this.category.set((event.target as HTMLSelectElement).value); }
   selectDifficulty(event: Event): void { this.difficulty.set((event.target as HTMLSelectElement).value); }
   async importFile(event: Event): Promise<void> {
