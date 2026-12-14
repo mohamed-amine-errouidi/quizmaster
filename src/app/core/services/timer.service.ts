@@ -19,12 +19,15 @@ export class TimerService {
       onCleanup(() => { clearInterval(interval); document.removeEventListener('visibilitychange', tick); window.removeEventListener('focus', tick); });
     });
   }
-  start(global: boolean): void {
+  private questionSeconds = QUESTION_SECONDS;
+  start(global: boolean, timedQuestion = true, globalSeconds = GLOBAL_SECONDS, questionSeconds = QUESTION_SECONDS): void {
+    this.questionSeconds = questionSeconds;
     const now = Date.now(); this.now.set(now);
-    this.globalDeadline.set(global ? now + GLOBAL_SECONDS * 1000 : null);
-    this.nextQuestion(now); this.running.set(true);
+    this.globalDeadline.set(global ? now + globalSeconds * 1000 : null);
+    if (timedQuestion) this.nextQuestion(now); else this.questionDeadline.set(null);
+    this.running.set(global || timedQuestion);
   }
-  nextQuestion(start = Date.now()): void { this.now.set(Date.now()); this.frozen.set(QUESTION_SECONDS); this.questionDeadline.set(start + QUESTION_SECONDS * 1000); }
+  nextQuestion(start = Date.now()): void { this.now.set(Date.now()); this.frozen.set(this.questionSeconds); this.questionDeadline.set(start + this.questionSeconds * 1000); }
   pauseQuestion(): void { this.frozen.set(this.remaining()); this.questionDeadline.set(null); }
   stop(): void { this.running.set(false); this.questionDeadline.set(null); this.globalDeadline.set(null); }
   format(seconds: number): string { return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`; }

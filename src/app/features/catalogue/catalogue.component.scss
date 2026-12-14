@@ -1,1 +1,2 @@
 .toolbar { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; } .filters { display: flex; gap: 1rem; flex-wrap: wrap; } .filters > div { min-width: 180px; flex: 1; } .count { font-size: .875rem; margin-block: 1rem; } .empty { grid-column: 1/-1; } @media(max-width: 600px) { .filters { width: 100%; } .filters > div { min-width: 120px; } .toolbar .actions { width: 100%; } }
+.toolbar { padding: 1.25rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--surface); }

@@ -2,10 +2,12 @@ import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import type { EntreeClassement, Quiz, Resultat } from '../../shared/models/quiz.model';
-import { addResult, parseQuizzes, parseStoredData, rankEntries, STORAGE_KEY, type StoredData } from '../quiz-logic';
+import { StorageService } from './storage.service';
+import { addResult, parseQuizzes, rankEntries, type StoredData } from '../quiz-logic';
 @Injectable({providedIn: 'root'})
 export class QuizService {
   private readonly http = inject(HttpClient);
+  private readonly storage = inject(StorageService);
   private readonly initial = signal<Quiz[]>([]);
   private readonly data = signal<StoredData>({quizzes: [], history: [], rankings: []});
   readonly issue = signal('');
@@ -14,16 +16,17 @@ export class QuizService {
   readonly quizzes = computed(() => [...this.initial(), ...this.data().quizzes]);
   readonly history = computed(() => this.data().history);
   async init(): Promise<void> {
-    try { this.data.set(parseStoredData(localStorage.getItem(STORAGE_KEY))); }
+    try { this.data.set(this.storage.load()); }
     catch { this.issue.set('storageReadError'); }
     try { this.initial.set(parseQuizzes(await firstValueFrom(this.http.get<unknown>('assets/quiz.json')))); }
     catch { this.loadFailed.set(true); }
   }
+  isInitial(id: string): boolean { return this.initial().some((quiz) => quiz.id === id); }
   find(id: string): Quiz | undefined { return this.quizzes().find((quiz) => quiz.id === id); }
-  ranking(quizId: string): EntreeClassement[] { return rankEntries(this.data().rankings, quizId); }
+  ranking(quizId: string, mode?: 'classique' | 'global-historique' | 'examen' | 'survie' | 'challenge' | 'chrono-global'): EntreeClassement[] { return rankEntries(this.data().rankings, quizId, mode); }
   private persist(data: StoredData): void {
     this.data.set(data);
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); this.issue.set(''); }
+    try { this.storage.save(data); this.issue.set(''); }
     catch { this.issue.set('storageWriteError'); }
   }
   create(quiz: Quiz): void { this.persist({...this.data(), quizzes: [...this.data().quizzes, quiz]}); }
